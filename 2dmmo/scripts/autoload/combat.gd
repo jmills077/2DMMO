@@ -376,6 +376,23 @@ func _regenerate() -> void:
 		_broadcast_health(peer)
 
 
+## Server: a creature attacks or is hurt. Every window plays the animation.
+func mob_action(mob: Node2D, action: String) -> void:
+	if not multiplayer.has_multiplayer_peer() or not multiplayer.is_server():
+		return
+	mob.play_action(action)
+	var path := Server.path_of(mob)
+	for peer: int in multiplayer.get_peers():
+		_receive_mob_action.rpc_id(peer, path, action)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _receive_mob_action(path: String, action: String) -> void:
+	var mob := Server.world.get_node_or_null(path) if Server.world else null
+	if mob and mob.has_method("play_action"):
+		mob.play_action(action)
+
+
 func _sync_mobs() -> void:
 	var data: Array = []
 	for mob: Node2D in get_tree().get_nodes_in_group("mob"):

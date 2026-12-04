@@ -486,7 +486,9 @@ func _ready() -> void:
 		await get_tree().physics_frame
 	var rolled := player.global_position.distance_to(start)
 	check(rolled > 20.0 and rolled < 60.0, "space rolls a short way (%d px)" % rolled)
-	check(player.roll_angle == 0.0, "the roll spin finishes")
+	check(player.anim != "roll", "the roll animation finishes")
+	check(player.sprite.sprite_frames != null and player.sprite.sprite_frames.has_animation(&"run_left"),
+			"the player has animated sprites")
 
 	Server.delete_save()
 	print("")

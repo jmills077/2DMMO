@@ -20,15 +20,26 @@ signal state_changed
 @export var full_texture: Texture2D
 @export var depleted_texture: Texture2D
 @export var hide_when_depleted := false
+## Optional: an animated creature instead of a picture (sheep). A folder in
+## art/creatures/; the depleted one is shown after gathering (sheared sheep).
+@export var sprite_set := ""
+@export var depleted_sprite_set := ""
 
 var depleted := false
 var _respawn_left := 0.0
+var _animated: AnimatedSprite2D
 
 @onready var sprite: Sprite2D = $Sprite2D
 
 
 func _ready() -> void:
 	add_to_group("persist")
+	if sprite_set != "":
+		_animated = AnimatedSprite2D.new()
+		_animated.position = SpriteSets.foot_offset(sprite_set)
+		_animated.flip_h = randf() < 0.5
+		add_child(_animated)
+		sprite.visible = false
 	_refresh()
 
 
@@ -54,6 +65,11 @@ func gather_duration() -> float:
 	return gather_seconds
 
 
+## How the player looks while gathering: swinging a pickaxe or kneeling.
+func gather_anim() -> String:
+	return "mine" if verb == "mine" else "kneel_work"
+
+
 ## Server only: mines the rock and returns what the player gets.
 func harvest() -> Dictionary:
 	depleted = true
@@ -77,6 +93,14 @@ func _refresh() -> void:
 	if sprite == null:
 		return
 	sprite.texture = depleted_texture if depleted else full_texture
+	if sprite.texture:
+		# Keep the base of the picture on the tile.
+		sprite.position = Vector2(0, 8 - sprite.texture.get_height() / 2.0)
+	if _animated:
+		var set_name := depleted_sprite_set if depleted and depleted_sprite_set != "" else sprite_set
+		_animated.sprite_frames = SpriteSets.frames(set_name)
+		_animated.play(&"graze" if randf() < 0.5 else &"idle")
+		_animated.visible = not (depleted and hide_when_depleted)
 	if hide_when_depleted:
 		sprite.visible = not depleted
 		$CollisionShape2D.set_deferred("disabled", depleted)

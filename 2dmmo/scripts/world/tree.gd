@@ -63,6 +63,11 @@ func gather_duration() -> float:
 	return fell_seconds
 
 
+## The player swings an axe.
+func gather_anim() -> String:
+	return "gather"
+
+
 ## Pressed E on the stump: ask the server to plant.
 func use() -> void:
 	Server.request_use.rpc_id(1, Server.path_of(self))

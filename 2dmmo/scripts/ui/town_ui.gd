@@ -15,6 +15,7 @@ var _window: PanelContainer
 var _body: VBoxContainer
 var _picker: PanelContainer
 var _clock := 0.0
+var _look := "male"  # the look picked in the guild picker
 
 
 func _ready() -> void:
@@ -99,6 +100,7 @@ func _build_picker() -> PanelContainer:
 	var column: VBoxContainer = parts[1]
 	column.add_child(UI.heading("Choose your crafting guild"))
 	column.add_child(UI.paragraph("Your guild is your crafting class. You can't change it later.", 300))
+	column.add_child(_build_body_choice())
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 6)
@@ -115,8 +117,30 @@ func _build_picker() -> PanelContainer:
 	return panel
 
 
+## Male or female: two portraits to click, above the guilds.
+func _build_body_choice() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	row.add_child(UI.label("Look:"))
+	var group := ButtonGroup.new()
+	for body: String in Town.BODY_TYPES:
+		var pick := Button.new()
+		pick.toggle_mode = true
+		pick.button_group = group
+		pick.button_pressed = body == _look
+		pick.text = body.capitalize()
+		pick.icon = SpriteSets.frames(body).get_frame_texture(&"idle_down", 0)
+		pick.expand_icon = false
+		pick.add_theme_font_size_override("font_size", 8)
+		pick.toggled.connect(func(on: bool) -> void:
+			if on:
+				_look = body)
+		row.add_child(pick)
+	return row
+
+
 func _join(guild_id: String) -> void:
-	Town.request_join_guild.rpc_id(1, guild_id)
+	Town.request_join_guild.rpc_id(1, guild_id, _look)
 
 
 # --- Drawing the open panel ---

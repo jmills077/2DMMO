@@ -21,6 +21,8 @@ signal changed
 
 ## How long a vote stays open, in seconds.
 const VOTE_SECONDS := 300.0
+## The looks a character can have (art/characters/<body>/).
+const BODY_TYPES := ["male", "female"]
 
 ## {"stockpile": {item: count}, "players": {name: {"guild", "contribution"}},
 ##  "assistants": {guild: name}, "built": [upgrade ids],
@@ -44,6 +46,12 @@ func reset() -> void:
 
 func guild_of(player_name: String) -> String:
 	return str(state.players.get(player_name, {}).get("guild", ""))
+
+
+## "male" or "female": the look chosen with the guild (older saves: male).
+func body_of(player_name: String) -> String:
+	var body := str(state.players.get(player_name, {}).get("body", "male"))
+	return body if body in BODY_TYPES else "male"
 
 
 func contribution_of(player_name: String) -> int:
@@ -182,14 +190,15 @@ func _process(_delta: float) -> void:
 # --- Requests from players (each runs on the server) ---
 
 @rpc("any_peer", "call_local", "reliable")
-func request_join_guild(guild_id: String) -> void:
+func request_join_guild(guild_id: String, body := "male") -> void:
 	if not multiplayer.is_server():
 		return
 	var peer := Server.sender()
 	var player_name := Server.name_of(peer)
 	if player_name == "" or guild_of(player_name) != "" or GameData.get_guild(guild_id).is_empty():
 		return
-	state.players[player_name] = {"guild": guild_id, "contribution": 0}
+	state.players[player_name] = {"guild": guild_id, "contribution": 0,
+			"body": body if body in BODY_TYPES else "male"}
 	publish()
 	Server.toast(peer, "Welcome to the %s!" % GameData.get_guild(guild_id).name)
 
@@ -374,8 +383,15 @@ func _place_buildings() -> void:
 			holder.position = Vector2(cell * 16) + Vector2(8, 8)
 			var sprite := Sprite2D.new()
 			sprite.texture = texture
+			var height := float(texture.get_height())
+			# Walls draw one tile-wide slice of their picture per tile.
+			var region: Array = upgrade.get("art_region", [])
+			if region.size() == 4:
+				sprite.region_enabled = true
+				sprite.region_rect = Rect2(region[0], region[1], region[2], region[3])
+				height = float(region[3])
 			# Keep the bottom of tall buildings on their tile.
-			sprite.position = Vector2(0, 8 - texture.get_height() / 2.0)
+			sprite.position = Vector2(0, 8 - height / 2.0)
 			holder.add_child(sprite)
 			entities.add_child(holder)
 

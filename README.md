@@ -86,13 +86,21 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - **Spike traps** (engineers craft them): click one in your bag to set it where you stand. The first raider to step on it takes 15 damage.
 - **If the town's health runs out**: a built Supply Silo saves the town. The silo is destroyed and the stockpile loses half its stock. With no silo the town falls: the stockpile is emptied and every upgrade is destroyed.
 
+## Art update: animated characters and creatures
+
+- Players, goblin raiders, deer, wolves and sheep are animated: idle, run, roll, chop, mine, kneel (herbs, shearing, skinning), sword, bow, hurt and death. Other windows see the same animation.
+- **Male or female**: chosen next to the guild choice the first time you play. Characters made before this update are male.
+- Bodies (players and creatures) play their death animation and lie on the ground.
+- Trees, rocks, stations and town buildings use the new, bigger art. The palisade is a proper fence.
+
 ## Changing the game without code
 
 - **Items:** `2dmmo/data/items.json` (name, icon, stack size, stats)
 - **Recipes:** `2dmmo/data/recipes.json` (guild, inputs, output, high quality chance, starter)
 - **Guilds:** `2dmmo/data/guilds.json` (name, color, description)
 - **Town upgrades:** `2dmmo/data/upgrades.json` (cost, art, where it is drawn on the map)
-- **Art:** replace any PNG in `2dmmo/art/` with your own 16 x 16 art of the same name and size.
+- **Art:** replace any PNG in `2dmmo/art/` with your own art of the same name. Item icons are 16 x 16. World objects can be any size: the bottom row of the picture sits on the tile.
+- **Animations:** `2dmmo/art/characters/<male|female|goblin>/<anim>.png` (frames 32 x 40, rows Down, Left, Right, Up) and `2dmmo/art/creatures/<deer|wolf|sheep|sheep_sheared>/<anim>.png` (frames 32 x 32, one row facing right). The number of frames comes from the sheet's width. Frame speeds are listed at the top of `scripts/world/sprite_sets.gd`.
 - **Map:** open `scenes/main.tscn` and paint on the Ground layer, or drag rocks and trees around.
 
 ## For developers

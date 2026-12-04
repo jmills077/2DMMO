@@ -10,12 +10,15 @@ func _ready() -> void:
 	add_to_group("corpse")
 	collision_layer = 2  # interactable, not solid
 	collision_mask = 0
-	var sprite := Sprite2D.new()
-	sprite.texture = preload("res://art/player.png")
-	sprite.rotation = PI / 2.0
-	sprite.position = Vector2(0, 2)
-	sprite.modulate = Color(0.8, 0.8, 0.8)
+	# The fallen character plays its death animation and stays lying down.
+	var who := Server.player_node(owner_peer)
+	var body := Town.body_of(str(who.player_name)) if who else "male"
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = SpriteSets.frames(body)
+	sprite.position = SpriteSets.foot_offset(body)
+	sprite.modulate = Color(0.85, 0.85, 0.85)
 	add_child(sprite)
+	sprite.play(&"death_%s" % (who.facing_dir if who else "down"))
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(14, 8)

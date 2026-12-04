@@ -315,7 +315,7 @@ func _make_raider(id: int, where: Vector2) -> Node2D:
 	raider.set("respawn_seconds", 0.0)
 	raider.position = where
 	raider.add_to_group("raider")
-	(raider.get_node("Sprite2D") as Sprite2D).texture = preload("res://art/goblin.png")
+	raider.set("sprite_set", "goblin")
 	entities.add_child(raider)
 	return raider
 
@@ -351,7 +351,7 @@ func _update_traps() -> void:
 		if entities.get_node_or_null("Trap_%d" % id) == null:
 			var sprite := Sprite2D.new()
 			sprite.name = "Trap_%d" % id
-			sprite.texture = preload("res://art/icon_spike_trap.png")
+			sprite.texture = preload("res://art/spike_trap.png")
 			sprite.position = traps[id]
 			sprite.z_index = -1
 			sprite.set_meta("trap_id", id)
