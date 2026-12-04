@@ -1,0 +1,99 @@
+{
+	"_help": [
+		"Each guild level gives 1 talent point. Spend points in the bag's Talents tab (K). Each guild has two paths; a talent needs the one above it in its path.",
+		"Effects: quality (adds to the quality score for that recipe category), extra_output (chance of one more of the output for that category), xp (more guild XP), save_materials (chance not to use up one input).",
+		"perks: personal bonuses every member gets at a guild level. Effects: max_health, heal_bonus (share more healing from potions and bandages), gather_zone (wider timing zone when gathering), arrow_save (chance not to use an arrow), regen (extra health per second while healing)."
+	],
+	"guilds": {
+		"blacksmith": {
+			"paths": {
+				"Weaponsmith": [
+					{ "id": "bs_edge", "name": "Keen Edge", "effect": { "quality": 0.08, "category": "weapon" } },
+					{ "id": "bs_temper", "name": "Tempering", "effect": { "quality": 0.12, "category": "weapon" } },
+					{ "id": "bs_master_blade", "name": "Master Blade", "effect": { "quality": 0.18, "category": "weapon" } }
+				],
+				"Armorsmith": [
+					{ "id": "bs_rivets", "name": "Tight Rivets", "effect": { "quality": 0.08, "category": "armor" } },
+					{ "id": "bs_smelter", "name": "Efficient Smelter", "effect": { "extra_output": 0.2, "category": "material" } },
+					{ "id": "bs_plate", "name": "Plate Master", "effect": { "quality": 0.18, "category": "armor" } }
+				]
+			},
+			"perks": [ { "level": 5, "name": "Iron Constitution", "effect": { "max_health": 10 } } ]
+		},
+		"woodworker": {
+			"paths": {
+				"Bowyer": [
+					{ "id": "ww_grain", "name": "Read the Grain", "effect": { "quality": 0.08, "category": "weapon" } },
+					{ "id": "ww_steam", "name": "Steam Bending", "effect": { "quality": 0.12, "category": "weapon" } },
+					{ "id": "ww_master_bow", "name": "Master Bowyer", "effect": { "quality": 0.18, "category": "weapon" } }
+				],
+				"Joiner": [
+					{ "id": "ww_saw", "name": "Clean Saw", "effect": { "extra_output": 0.2, "category": "material" } },
+					{ "id": "ww_joints", "name": "Tight Joints", "effect": { "quality": 0.1, "category": "armor" } },
+					{ "id": "ww_tools", "name": "Toolmaker", "effect": { "quality": 0.15, "category": "tool" } }
+				]
+			},
+			"perks": [ { "level": 5, "name": "Fletcher's Thrift", "effect": { "arrow_save": 0.25 } } ]
+		},
+		"tailor": {
+			"paths": {
+				"Robemaker": [
+					{ "id": "tl_seams", "name": "Fine Seams", "effect": { "quality": 0.08, "category": "armor" } },
+					{ "id": "tl_drape", "name": "Drape", "effect": { "quality": 0.12, "category": "armor" } },
+					{ "id": "tl_master", "name": "Master Robemaker", "effect": { "quality": 0.18, "category": "armor" } }
+				],
+				"Weaver": [
+					{ "id": "tl_loom", "name": "Quick Loom", "effect": { "extra_output": 0.2, "category": "material" } },
+					{ "id": "tl_thrift", "name": "Thrifty Cutter", "effect": { "save_materials": 0.15 } },
+					{ "id": "tl_tools", "name": "Outfitter", "effect": { "quality": 0.15, "category": "tool" } }
+				]
+			},
+			"perks": [ { "level": 5, "name": "Field Dressing", "effect": { "heal_bonus": 0.25 } } ]
+		},
+		"leatherworker": {
+			"paths": {
+				"Armorer": [
+					{ "id": "lw_stitch", "name": "Saddle Stitch", "effect": { "quality": 0.08, "category": "armor" } },
+					{ "id": "lw_studs", "name": "Studding", "effect": { "quality": 0.12, "category": "armor" } },
+					{ "id": "lw_master", "name": "Master Armorer", "effect": { "quality": 0.18, "category": "armor" } }
+				],
+				"Tanner": [
+					{ "id": "lw_tan", "name": "Deep Tan", "effect": { "extra_output": 0.2, "category": "material" } },
+					{ "id": "lw_scraps", "name": "No Scraps", "effect": { "save_materials": 0.15 } },
+					{ "id": "lw_tools", "name": "Kit Maker", "effect": { "quality": 0.15, "category": "tool" } }
+				]
+			},
+			"perks": [ { "level": 5, "name": "Light Step", "effect": { "gather_zone": 0.04 } } ]
+		},
+		"apothecary": {
+			"paths": {
+				"Healer": [
+					{ "id": "ap_measure", "name": "Careful Measure", "effect": { "extra_output": 0.15, "category": "consumable" } },
+					{ "id": "ap_potency", "name": "Potency", "effect": { "extra_output": 0.25, "category": "consumable" } },
+					{ "id": "ap_master", "name": "Master Healer", "effect": { "xp": 0.2 } }
+				],
+				"Alchemist": [
+					{ "id": "ap_distill", "name": "Distiller", "effect": { "extra_output": 0.2, "category": "material" } },
+					{ "id": "ap_reagents", "name": "Reagent Saver", "effect": { "save_materials": 0.15 } },
+					{ "id": "ap_tools", "name": "Field Supplies", "effect": { "extra_output": 0.25, "category": "tool" } }
+				]
+			},
+			"perks": [ { "level": 5, "name": "Strong Remedies", "effect": { "heal_bonus": 0.4 } } ]
+		},
+		"engineer": {
+			"paths": {
+				"Mechanist": [
+					{ "id": "en_tolerances", "name": "Fine Tolerances", "effect": { "quality": 0.08, "category": "weapon" } },
+					{ "id": "en_gears", "name": "Gear Cutter", "effect": { "extra_output": 0.2, "category": "part" } },
+					{ "id": "en_master", "name": "Master Mechanist", "effect": { "quality": 0.18, "category": "weapon" } }
+				],
+				"Sapper": [
+					{ "id": "en_powder", "name": "Dry Powder", "effect": { "extra_output": 0.2, "category": "tool" } },
+					{ "id": "en_traps", "name": "Sharper Spikes", "effect": { "quality": 0.1, "category": "tool" } },
+					{ "id": "en_salvage", "name": "Salvager", "effect": { "save_materials": 0.15 } }
+				]
+			},
+			"perks": [ { "level": 5, "name": "Steady Aim", "effect": { "arrow_save": 0.15 } } ]
+		}
+	}
+}

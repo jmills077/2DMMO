@@ -12,6 +12,7 @@ const BINDINGS := {
 	"attack": [KEY_R],
 	"inventory": [KEY_I, KEY_TAB],
 	"crafting": [KEY_C],
+	"talents": [KEY_K],
 	"trade": [KEY_T],
 	"save_game": [KEY_F5],
 	"refill_resources": [KEY_F9],

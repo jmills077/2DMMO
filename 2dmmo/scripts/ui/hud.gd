@@ -40,6 +40,8 @@ var _gear_row: HBoxContainer
 var _arrow_button: Button
 var _invasion_line: Label
 var _trade_ui: Control
+var _crafting_ui: Control
+var _craft_level: Label
 
 
 func _ready() -> void:
@@ -83,6 +85,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("trade"):
 		if Net.mode != "":
 			_trade_ui.invite_nearest()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("talents"):
+		_crafting_ui.toggle_talents()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("crafting"):
 		_set_crafting_visible(not _craft_panel.visible)
@@ -237,7 +242,7 @@ func _refresh_inventory() -> void:
 		else:
 			box.gui_input.connect(_on_gear_slot_input.bind(gear_slot))
 		column.add_child(box)
-		var caption := _label({"weapon": "Weapon", "offhand": "Off-hand", "armor": "Armor"}[gear_slot])
+		var caption := _label({"weapon": "Weapon", "offhand": "Off-hand", "armor": "Body", "head": "Head", "feet": "Feet"}.get(gear_slot, gear_slot))
 		caption.modulate.a = 0.7
 		column.add_child(caption)
 		_gear_row.add_child(column)
@@ -254,7 +259,7 @@ func _on_bag_slot_input(event: InputEvent, index: int) -> void:
 	var item := GameData.get_item(Inventory.slots[index].id)
 	if item.has("slot"):
 		Combat.request_equip.rpc_id(1, index)
-	elif item.has("heal"):
+	elif item.has("heal") or item.has("buff"):
 		Combat.request_use_item.rpc_id(1, index)
 	elif Inventory.slots[index].id == "spike_trap":
 		Invasion.request_place_trap.rpc_id(1, index)
@@ -283,8 +288,9 @@ func _make_slot(slot: Dictionary) -> Control:
 		count.size = Vector2(SLOT_SIZE - 2, 10)
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		box.add_child(count)
-	if str(slot.data.get("quality", "")) == "high":
-		box.add_theme_stylebox_override("panel", _box_style(Color(0.16, 0.14, 0.2), HIGH_QUALITY_COLOR))
+	var quality := Progression.quality_info(str(slot.get("data", {}).get("quality", "")))
+	if float(quality.get("multiplier", 1.0)) > 1.0:
+		box.add_theme_stylebox_override("panel", _box_style(Color(0.16, 0.14, 0.2), Color(str(quality.color))))
 	box.mouse_entered.connect(func() -> void: _item_details.text = _describe(slot))
 	box.mouse_exited.connect(func() -> void: _item_details.text = "")
 	return box
@@ -294,9 +300,14 @@ func _describe(slot: Dictionary) -> String:
 	var item := GameData.get_item(slot.id)
 	var lines: Array[String] = []
 	var title := GameData.item_name(slot.id)
-	if str(slot.data.get("quality", "")) == "high":
-		title = "High quality " + title
+	var quality := Progression.quality_info(str(slot.data.get("quality", "")))
+	if float(quality.get("multiplier", 1.0)) > 1.0:
+		title = "%s %s" % [quality.name, title]
 	lines.append(title)
+	if item.has("weight"):
+		lines.append("%s armor" % str(item.weight).capitalize() if item.get("slot", "") != "weapon" else "%s weapon" % str(item.weight).capitalize())
+	if slot.data.has("maker"):
+		lines.append("Made by %s" % slot.data.maker)
 	var stats: Dictionary = slot.data.get("stats", {})
 	for stat: String in stats:
 		var line := "%s: %d" % [stat.capitalize(), int(stats[stat])]
@@ -307,6 +318,8 @@ func _describe(slot: Dictionary) -> String:
 		lines.append(str(item.description))
 	if item.has("slot"):
 		lines.append("Click to wear it.")
+	elif item.has("buff") or item.has("heal"):
+		lines.append("Click to use it.")
 	return "\n".join(lines)
 
 
@@ -329,6 +342,12 @@ func _refresh_crafting() -> void:
 		child.queue_free()
 	var guild := GameData.get_guild(Town.guild_of(Net.player_name))
 	_craft_title.text = "Crafting: %s" % guild.member if not guild.is_empty() else "Crafting"
+	var me := Net.player_name
+	var level := Progression.level_of(me)
+	var points := Progression.talent_points(me)
+	_craft_level.text = "Guild level %d (XP %d / %d)%s   Cooking %d" % [level, Progression.xp_of(me),
+			Progression.xp_to_next(level), "   %d talent point%s: press K" % [points, "s" if points != 1 else ""] if points > 0 else "",
+			Progression.cook_level_of(me)]
 	var known := Town.known_recipes(Net.player_name)
 	for recipe: Dictionary in known:
 		_craft_list.add_child(_make_recipe_row(recipe))
@@ -350,7 +369,21 @@ func _make_recipe_row(recipe: Dictionary) -> Control:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var count := int(output.get("count", 1))
 	var title := ("%d x " % count if count > 1 else "") + GameData.item_name(output.item)
-	text.add_child(_label(title))
+	var tags: Array[String] = []
+	if str(recipe.get("skill", "")) == "cooking":
+		tags.append("Cooking")
+	tags.append("T%d" % int(recipe.get("tier", 1)))
+	if Progression.uses_minigame(recipe):
+		tags.append("quality")
+	var xp := Progression.craft_xp(Net.player_name, recipe) if not bool(recipe.get("in_bag", false)) else 0
+	if xp > 0:
+		tags.append("+%d XP" % xp)
+	text.add_child(_label("%s  [%s]" % [title, ", ".join(tags)]))
+	var blocker := Progression.recipe_blocker(Net.player_name, recipe)
+	if blocker != "":
+		var why := _label(blocker)
+		why.modulate = MISSING_COLOR
+		text.add_child(why)
 	var needs := RichTextLabel.new()
 	needs.bbcode_enabled = true
 	needs.fit_content = true
@@ -370,7 +403,7 @@ func _make_recipe_row(recipe: Dictionary) -> Control:
 	var button := Button.new()
 	button.text = "Craft"
 	button.add_theme_font_size_override("font_size", FONT_SIZE)
-	button.disabled = not Crafting.can_craft(Inventory.bag, recipe)
+	button.disabled = not Crafting.can_craft(Inventory.bag, recipe) or blocker != ""
 	button.focus_mode = Control.FOCUS_NONE
 	button.pressed.connect(_craft.bind(recipe))
 	row.add_child(button)
@@ -379,7 +412,10 @@ func _make_recipe_row(recipe: Dictionary) -> Control:
 
 ## The server crafts and replies with a message and the updated bag.
 func _craft(recipe: Dictionary) -> void:
-	Server.request_craft.rpc_id(1, str(recipe.id))
+	if Progression.uses_minigame(recipe):
+		_crafting_ui.start_game(recipe)
+	else:
+		Server.request_craft.rpc_id(1, str(recipe.id), -1)
 
 
 # --- Host or join menu (shown when the game is not started from the editor) ---
@@ -412,11 +448,12 @@ func _close_all() -> void:
 	_set_inventory_visible(false)
 	_town_ui.close()
 	_trade_ui.close()
+	_crafting_ui.close()
 
 
 func _update_blocking() -> void:
 	Events.ui_blocking = _inventory_panel.visible or _craft_panel.visible or _connect_panel.visible \
-			or _town_ui.is_open() or _trade_ui.is_open()
+			or _town_ui.is_open() or _trade_ui.is_open() or (_crafting_ui != null and _crafting_ui.is_open())
 	_prompt.visible = _prompt.text != "" and not Events.ui_blocking
 
 
@@ -559,7 +596,7 @@ func _build_layout() -> void:
 	_arrow_button.text = "Make 5 arrows (1 log)"
 	_arrow_button.add_theme_font_size_override("font_size", FONT_SIZE)
 	_arrow_button.focus_mode = Control.FOCUS_NONE
-	_arrow_button.pressed.connect(func() -> void: Server.request_craft.rpc_id(1, "make_arrows"))
+	_arrow_button.pressed.connect(func() -> void: Server.request_craft.rpc_id(1, "make_arrows", -1))
 	inv[1].add_child(_arrow_button)
 	_root.add_child(_inventory_panel)
 
@@ -568,9 +605,17 @@ func _build_layout() -> void:
 	_craft_title = craft[2]
 	_craft_panel.position = Vector2(24, 40)
 	_craft_panel.custom_minimum_size = Vector2(300, 0)
+	_craft_level = _label("")
+	_craft_level.modulate = Color(0.85, 0.85, 0.95)
+	craft[1].add_child(_craft_level)
 	_craft_list = VBoxContainer.new()
 	_craft_list.add_theme_constant_override("separation", 4)
-	craft[1].add_child(_craft_list)
+	_craft_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(300, 230)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_craft_list)
+	craft[1].add_child(scroll)
 	_root.add_child(_craft_panel)
 
 	_town_ui = preload("res://scripts/ui/town_ui.gd").new()
@@ -579,6 +624,9 @@ func _build_layout() -> void:
 	_trade_ui = preload("res://scripts/ui/trade_ui.gd").new()
 	_root.add_child(_trade_ui)
 	_trade_ui.open_changed.connect(_update_blocking)
+	_crafting_ui = preload("res://scripts/ui/crafting_ui.gd").new()
+	_root.add_child(_crafting_ui)
+	_crafting_ui.open_changed.connect(_update_blocking)
 
 	var menu: Array = _panel("Play")
 	_connect_panel = menu[0]

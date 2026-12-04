@@ -104,15 +104,17 @@ func seats() -> Array:
 	return list
 
 
-## The recipes this player can craft: their guild's starting recipes, plus
-## any they have learned (from guild trainers, coming later). A recipe with
-## "starter": false in data/recipes.json must be learned first.
+## The recipes this player can see in their crafting menu: their guild's
+## recipes and the cooking recipes (anyone can cook). A recipe with
+## "starter": false in data/recipes.json must be learned first (from guild
+## trainers, coming next). Level and station needs are checked by
+## Progression.recipe_blocker, so higher recipes show as goals.
 func known_recipes(player_name: String) -> Array:
 	var guild := guild_of(player_name)
 	var learned: Array = state.players.get(player_name, {}).get("learned", [])
 	return GameData.recipes.filter(func(r: Dictionary) -> bool:
-		return guild != "" and r.get("guild") == guild \
-				and (bool(r.get("starter", true)) or r.id in learned))
+		var mine: bool = (guild != "" and r.get("guild") == guild) or str(r.get("skill", "")) == "cooking"
+		return mine and (bool(r.get("starter", true)) or r.id in learned))
 
 
 func knows_recipe(player_name: String, recipe_id: String) -> bool:
@@ -175,7 +177,7 @@ func to_save_data() -> Dictionary:
 
 func load_save_data(data: Dictionary) -> void:
 	reset()
-	for key: String in ["stockpile", "players", "assistants", "built", "proposal"]:
+	for key: String in ["stockpile", "players", "assistants", "built", "proposal", "season"]:
 		if data.has(key):
 			state[key] = data[key]
 	publish()

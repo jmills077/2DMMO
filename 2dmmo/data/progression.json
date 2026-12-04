@@ -1,0 +1,48 @@
+{
+	"_help": "Guild levels, crafting XP, quality tiers and the crafting timing game. Change numbers here; no code needed.",
+	"levels": {
+		"max": 30,
+		"_xp_to_next": "XP needed to go from level L to L+1 = base + per_level * (L - 1)",
+		"base": 60, "per_level": 40,
+		"talent_points_per_level": 1
+	},
+	"craft_xp": {
+		"_help": "XP for one craft, by recipe tier. A recipe can set its own \"xp\".",
+		"by_tier": { "1": 10, "2": 22, "3": 40, "4": 70 },
+		"first_craft_bonus": 3.0,
+		"_first_craft_bonus": "The first time you ever make a recipe you get this many times its XP on top.",
+		"far_below_levels": 8,
+		"far_below_multiplier": 0.5,
+		"_far_below": "Recipes this many levels or more below your guild level give this share of their XP."
+	},
+	"season": {
+		"_help": "Diminishing XP per recipe each season: the first full_crafts crafts of a recipe give full XP, the next block half, then a quarter, never below floor. Counts reset when a new season starts. Season length should match the seasonal hidden nodes (not built yet).",
+		"days": 7,
+		"full_crafts": 10,
+		"steps": [1.0, 0.5, 0.25],
+		"floor": 0.1
+	},
+	"quality": {
+		"_help": "Gear and tools get a quality tier. score = hits / steps of the timing game, plus talent, tool and buff bonuses, plus a random roll. Each tier multiplies the item's stats (at least +1 per stat above Common).",
+		"random_roll": 0.45,
+		"skill_weight": 0.6,
+		"tiers": [
+			{ "id": "common", "name": "Common", "min": 0.0, "multiplier": 1.0, "color": "#ffffff" },
+			{ "id": "fine", "name": "Fine", "min": 0.55, "multiplier": 1.1, "color": "#7fd67f" },
+			{ "id": "superior", "name": "Superior", "min": 0.8, "multiplier": 1.2, "color": "#6fa8ff" },
+			{ "id": "masterwork", "name": "Masterwork", "min": 1.0, "multiplier": 1.35, "color": "#ffb347" }
+		],
+		"minigame_categories": ["weapon", "armor", "tool"]
+	},
+	"minigame": {
+		"_help": "The crafting timing game: steps bars in a row. Tap E (or Space or click) while the bar is in the green zone.",
+		"steps": 3,
+		"seconds": 1.1,
+		"zone_width": 0.2,
+		"step_names": { "blacksmith": ["Heat", "Hammer", "Quench"], "woodworker": ["Measure", "Cut", "Sand"], "tailor": ["Cut", "Stitch", "Hem"], "leatherworker": ["Cut", "Punch", "Lace"], "apothecary": ["Grind", "Mix", "Pour"], "engineer": ["Fit", "Tighten", "Test"] }
+	},
+	"cooking": {
+		"_help": "Cooking is a side skill anyone can learn. It levels like a guild, with its own XP.",
+		"name": "Cooking"
+	}
+}

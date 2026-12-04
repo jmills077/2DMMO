@@ -35,14 +35,14 @@ const DEFAULT_REACH := 12.0
 const REGEN_DELAY_MS := 6000
 const REGEN_PER_SECOND := 2
 const MOB_SYNC_SECONDS := 0.1
-const SLOTS := ["weapon", "offhand", "armor"]
+const SLOTS := ["weapon", "offhand", "armor", "head", "feet"]
 
 ## Every player's health as this window last heard: peer -> [health, max].
 var health := {}
 ## Dead players: peer -> where their body lies.
 var dead := {}
 ## This window's gear: slot name -> bag-style slot ({} when empty).
-var equipment := {"weapon": {}, "offhand": {}, "armor": {}}
+var equipment := {"weapon": {}, "offhand": {}, "armor": {}, "head": {}, "feet": {}}
 ## Arrows lying on the ground: id -> position.
 var ground_arrows := {}
 
@@ -55,6 +55,7 @@ var _hurt_at := {}       # peer -> msec they were last hurt
 var _arrows := {}        # id -> Vector2
 var _next_arrow := 1
 var _regen_left := 1.0
+var _buffs := {}         # peer -> {effect: [amount, msec it ends]} (meals, whetstones, tonics)
 var _sync_left := 0.0
 
 
@@ -77,8 +78,18 @@ func is_dead(peer_id: int) -> bool:
 	return dead.has(peer_id) or _bodies.has(peer_id)
 
 
-func max_health(_peer_id: int) -> int:
-	return BASE_HEALTH
+## Base health, plus guild perks and meal buffs.
+func max_health(peer_id: int) -> int:
+	var player_name := Server.name_of(peer_id)
+	return BASE_HEALTH + int(Progression.perk_value(player_name, "max_health")) + int(buff_value(peer_id, "max_health"))
+
+
+## A running buff's amount (server): "max_health", "regen", "damage", "craft_quality".
+func buff_value(peer_id: int, effect: String) -> float:
+	var entry: Array = _buffs.get(peer_id, {}).get(effect, [])
+	if entry.is_empty() or Time.get_ticks_msec() > int(entry[1]):
+		return 0.0
+	return float(entry[0])
 
 
 ## Bag-style slot of what this player wears in a slot (server).
@@ -107,7 +118,9 @@ func living_players() -> Array:
 # --- Joining, leaving and saving (server) ---
 
 func player_joined(peer_id: int, record: Dictionary) -> void:
-	_gear[peer_id] = {"weapon": {}, "offhand": {}, "armor": {}}
+	_gear[peer_id] = {}
+	for slot: String in SLOTS:
+		_gear[peer_id][slot] = {}
 	var saved_gear: Dictionary = record.get("equipment", {})
 	for slot: String in SLOTS:
 		var item: Variant = saved_gear.get(slot, {})
@@ -176,7 +189,7 @@ func request_attack(direction: Vector2) -> void:
 	var stats := _stats(weapon)
 	_ready_at[peer] = now + int(attack_seconds(weapon) * 1000.0)
 	direction = direction.normalized() if direction.length() > 0.01 else Vector2.RIGHT
-	var damage := int(stats.get("damage", 1))
+	var damage := int(stats.get("damage", 1)) + int(buff_value(peer, "damage"))
 	if bool(GameData.get_item(weapon.id).get("ranged", false)):
 		_shoot(peer, node, direction, damage)
 	else:
@@ -234,7 +247,12 @@ func request_use_item(bag_index: int) -> void:
 	if bag == null or bag_index < 0 or bag_index >= bag.slots.size() or _bodies.has(peer):
 		return
 	var id := str(bag.slots[bag_index].id)
+	var buff: Dictionary = GameData.get_item(id).get("buff", {})
+	if not buff.is_empty():
+		_apply_buff(peer, id, buff)
+		return
 	var heal := int(GameData.get_item(id).get("heal", 0))
+	heal = roundi(heal * (1.0 + Progression.perk_value(Server.name_of(peer), "heal_bonus")))
 	if heal <= 0:
 		return
 	if int(_hp.get(peer, 0)) >= max_health(peer):
@@ -245,6 +263,25 @@ func request_use_item(bag_index: int) -> void:
 	Server.send_bag(peer)
 	_broadcast_health(peer)
 	Server.toast(peer, "+%d health" % heal)
+
+
+## Eat a meal or use a whetstone or tonic: a timed bonus.
+func _apply_buff(peer: int, item_id: String, buff: Dictionary) -> void:
+	var bag := Server.bag_of(peer)
+	if bag == null or not bag.remove_item(item_id, 1):
+		return
+	var ends := Time.get_ticks_msec() + int(float(buff.get("seconds", 300)) * 1000.0)
+	var mine: Dictionary = _buffs.get(peer, {})
+	var parts: Array[String] = []
+	for effect: String in buff:
+		if effect == "seconds":
+			continue
+		mine[effect] = [float(buff[effect]), ends]
+		parts.append("%s +%s" % [effect.capitalize(), str(buff[effect])])
+	_buffs[peer] = mine
+	Server.send_bag(peer)
+	_broadcast_health(peer)
+	Server.toast(peer, "%s: %s for %d min" % [GameData.item_name(item_id), ", ".join(parts), ceili(float(buff.get("seconds", 300)) / 60.0)])
 
 
 ## E next to an arrow on the ground.
@@ -325,9 +362,12 @@ func _swing(peer: int, node: Node2D, direction: Vector2, damage: int, reach: flo
 
 func _shoot(peer: int, node: Node2D, direction: Vector2, damage: int) -> void:
 	var bag := Server.bag_of(peer)
-	if bag == null or not bag.remove_item("arrow", 1):
+	if bag == null or bag.count_of("arrow") <= 0:
 		Server.toast(peer, "No arrows. Make some in your bag (I)")
 		return
+	# A quiver or a perk can save the arrow.
+	if randf() >= Progression.arrow_save_chance(Server.name_of(peer), bag):
+		bag.remove_item("arrow", 1)
 	Server.send_bag(peer)
 	var from := node.global_position
 	var to := from + direction * ARROW_RANGE
@@ -368,11 +408,16 @@ func _hit_mob(peer: int, mob: Node2D, damage: int) -> void:
 func _regenerate() -> void:
 	var now := Time.get_ticks_msec()
 	for peer: int in _hp:
+		if int(_hp[peer]) > max_health(peer):
+			# A meal's bonus health ran out.
+			_hp[peer] = max_health(peer)
+			_broadcast_health(peer)
 		if _bodies.has(peer) or int(_hp[peer]) >= max_health(peer):
 			continue
 		if now - int(_hurt_at.get(peer, 0)) < REGEN_DELAY_MS:
 			continue
-		_hp[peer] = mini(int(_hp[peer]) + REGEN_PER_SECOND, max_health(peer))
+		var regen := REGEN_PER_SECOND + int(buff_value(peer, "regen")) + int(Progression.perk_value(Server.name_of(peer), "regen"))
+		_hp[peer] = mini(int(_hp[peer]) + regen, max_health(peer))
 		_broadcast_health(peer)
 
 

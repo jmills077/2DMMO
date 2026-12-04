@@ -102,6 +102,21 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - Every tier-2 material exists now; the crafting update adds the recipes that use them.
 - **Playtest counter**: each save writes `playtest_counts.json` (in Godot's user folder: Project > Open User Data Folder) with how many of each item were gathered and crafted.
 
+## Crafting update: levels, talents, quality and tier 2 recipes
+
+- **Guild levels**: every craft gives guild XP (cooking gives cooking XP). The crafting menu (C) shows your level and the XP each recipe gives.
+  - **First craft bonus**: the first time you ever make a recipe you get 3 times its XP extra.
+  - **Seasons**: each recipe gives full XP for its first 10 crafts in a season, then half, then a quarter, never below 10%. A season is 7 days for now. Recipes far below your level give half XP.
+- **Talents (K)**: each guild level gives a talent point. Each guild has two paths (for example Weaponsmith and Armorsmith); each talent needs the one above it.
+- **Guild perks**: at guild level 5 every member gets a personal bonus (blacksmith +10 max health, tailor and apothecary stronger healing, woodworker and engineer keep arrows, leatherworker a wider gathering zone).
+- **Quality**: weapons, armor and tools start a short timing game (Heat, Hammer, Quench for a blacksmith). Tap E, Space or click in the green zone. More hits, talents, crafting tools and a focus tonic make better quality: Common, Fine, Superior or Masterwork, each with higher stats. Hover over an item to see its quality and **who made it**.
+- **Tier 2 recipes** for every guild, built from the Woods and Highlands materials and still using tier-1 ones (iron ingots, string, straps, cogwheels). They unlock by guild level for now (trainers come next).
+- **Town stations**: tier-2 gear needs a station in town, voted for at the round table like the palisade: Forge, Sawmill, Loom, Tannery, Alchemy Table, Engineer's Workshop. Their costs need parts from other guilds (the loom needs a woodworker's loom frame, the alchemy table glass vials and copper wire).
+- **Tools**: keep a tool in your bag to gather better: bronze pickaxe, bronze axe, skinning knife, fishing rod, tackle bag, gathering satchel (wider green zone and a chance of one extra). Bait, fertilizer and blasting charges are used up as you gather. Forge bellows and sandpaper cloth help blacksmiths and woodworkers craft better quality. A quiver can save arrows.
+- **Combat gear for every guild**: blacksmiths make heavy armor (bronze helm, chainmail) and swords, leatherworkers medium armor (studded leather, boots, bear coat), tailors light armor (linen hood, fleece vest, silk robe), woodworkers longbows, staves and shields, engineers crossbows, apothecaries potions. New Head and Feet gear slots.
+- **Cooking** (anyone): grilled fish, eel skewer, trout supper and highland char stew. Click a meal in your bag for a timed bonus (faster healing, more max health or more damage). Whetstones and focus tonics work the same way.
+- Data: `data/progression.json` (levels, XP, seasons, quality, timing game), `data/talents.json` (talents and perks), new items and recipes in `data/items.json` and `data/recipes.json`, stations in `data/upgrades.json`.
+
 ## Changing the game without code
 
 - **Items:** `2dmmo/data/items.json` (name, icon, stack size, stats)

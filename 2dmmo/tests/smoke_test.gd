@@ -69,7 +69,7 @@ func _ready() -> void:
 
 	print("Data and hosting")
 	check(GameData.items.size() >= 9, "items loaded")
-	check(GameData.recipes_for_guild("woodworker").size() == 4, "woodworker recipes loaded")
+	check(GameData.recipes_for_guild("woodworker").filter(func(r: Dictionary) -> bool: return int(r.get("tier", 1)) == 1 and r.id != "burn_charcoal").size() == 4, "woodworker recipes loaded")
 	check(InputMap.has_action("interact") and InputMap.has_action("crafting"), "controls registered")
 	check(Net.mode == "host", "hosting a game")
 	player = main.get_node_or_null("Entities/1")
@@ -120,7 +120,10 @@ func _ready() -> void:
 	while Crafting.can_craft(Inventory.bag, Crafting.find_recipe("smelt_iron")):
 		craft("smelt_iron")
 	check(Inventory.count_of("iron_ingot") >= 3, "blacksmith smelted iron ingots, away from any station")
-	check(Town.known_recipes("Smoke").size() == 2, "a blacksmith knows the 2 blacksmith recipes")
+	var cooking_count := GameData.recipes.filter(func(r: Dictionary) -> bool: return str(r.get("skill", "")) == "cooking").size()
+	check(Town.known_recipes("Smoke").size() == GameData.recipes_for_guild("blacksmith").size() + cooking_count,
+			"a blacksmith sees the blacksmith and cooking recipes")
+	check(Progression.recipe_blocker("Smoke", Crafting.find_recipe("bronze_sword")) != "", "tier 2 gear is locked at guild level 1")
 	craft("saw_planks")
 	check(Inventory.count_of("plank") == 0, "a blacksmith can't use woodworker recipes")
 	as_guild("woodworker")
@@ -494,6 +497,65 @@ func _ready() -> void:
 	await get_tree().process_frame
 	check(Inventory.count_of("trout") + Inventory.count_of("eel") + Inventory.count_of("small_fish") > fish_before, "fishing in the lake catches a fish")
 	check(int(Server.counts.gathered.get("copper_ore", 0)) > 0, "the playtest counter counts gathers")
+
+	print("Crafting progression")
+	var me := "Smoke"
+	var rec: Dictionary = Town.state.players[me]
+	var smelt := Crafting.find_recipe("smelt_iron")
+	rec.erase("season_crafts")
+	var first_xp := Progression.craft_xp(me, Crafting.find_recipe("smelt_copper"))
+	var again_xp := Progression.craft_xp(me, smelt)
+	check(first_xp > again_xp, "the first craft of a recipe gives bonus XP (%d vs %d)" % [first_xp, again_xp])
+	rec.season_crafts = {"smelt_iron": 10}
+	var half := Progression.craft_xp(me, smelt)
+	rec.season_crafts = {"smelt_iron": 100}
+	var floor_xp := Progression.craft_xp(me, smelt)
+	check(half < again_xp and floor_xp < half and floor_xp >= 1, "XP per recipe drops during a season (%d, %d, %d)" % [again_xp, half, floor_xp])
+	rec.erase("season_crafts")
+	var level_before := Progression.level_of(me)
+	rec.xp = Progression.xp_to_next(level_before) - 1
+	Progression.award_craft(me, smelt)
+	check(Progression.level_of(me) == level_before + 1, "enough XP raises the guild level")
+	check(Progression.craft_xp(me, smelt) < again_xp, "after the first craft, the bonus is gone")
+	check(Progression.talent_points(me) >= 1, "a level gives a talent point")
+	rec.level = 6
+	check(Progression.recipe_blocker(me, Crafting.find_recipe("bronze_sword")).contains("Forge"), "tier 2 gear needs the town forge")
+	Town.state.built.append("forge")
+	check(Progression.recipe_blocker(me, Crafting.find_recipe("bronze_sword")) == "", "with the forge built, a level 6 blacksmith can make a bronze sword")
+	var sbag := Server.bag_of(1)
+	sbag.slots.clear()
+	sbag.add_item("bronze_ingot", 4)
+	sbag.add_item("iron_ingot", 2)
+	sbag.add_item("handle", 2)
+	Server.request_craft("bronze_sword", 3)
+	var swords: Array = sbag.slots.filter(func(s: Dictionary) -> bool: return s.id == "bronze_sword")
+	check(swords.size() == 1 and Progression.quality_info(str(swords[0].data.quality)).has("name"), "a crafted sword has a quality tier (%s)" % (swords[0].data.get("quality", "?") if swords.size() > 0 else "none"))
+	check(swords.size() == 1 and str(swords[0].data.get("maker", "")) == me, "crafted gear carries the maker's mark")
+	var low := 0
+	var high := 0
+	for i in 40:
+		low += 1 if str(Progression.roll_quality(me, Crafting.find_recipe("bronze_sword"), 0, sbag, 0.0).id) != "common" else 0
+		high += 1 if str(Progression.roll_quality(me, Crafting.find_recipe("bronze_sword"), 3, sbag, 0.0).id) != "common" else 0
+	check(high > low, "hitting the timing game gives better quality (%d vs %d of 40 above Common)" % [high, low])
+	check(Progression.learned_talents(me).is_empty() and Progression.can_learn_talent(me, "bs_edge") == "", "a talent can be learned with a point")
+	Progression.request_learn_talent("bs_edge")
+	check("bs_edge" in Progression.learned_talents(me), "learning a talent")
+	check(Progression.talent_value(me, "quality", "weapon") > 0.0, "the talent raises weapon quality")
+	check(Progression.can_learn_talent(me, "bs_master_blade") != "", "a talent needs the one above it")
+	check(Progression.perk_value(me, "max_health") > 0.0 and Combat.max_health(1) > Combat.BASE_HEALTH, "the level 5 blacksmith perk adds max health")
+	sbag.add_item("small_fish", 1)
+	sbag.add_item("log", 1)
+	Server.request_craft("grilled_fish", -1)
+	check(sbag.count_of("grilled_fish") == 1, "anyone can cook grilled fish")
+	check(Progression.cook_xp_of(me) > 0 or Progression.cook_level_of(me) > 1, "cooking gives cooking XP")
+	sbag.add_item("trout_supper", 1)
+	var hp_before := Combat.max_health(1)
+	Combat.request_use_item(sbag.slots.find(sbag.slots.filter(func(s: Dictionary) -> bool: return s.id == "trout_supper")[0]))
+	check(Combat.max_health(1) == hp_before + 10, "a trout supper adds 10 max health for a while")
+	sbag.add_item("bronze_pickaxe", 1)
+	check(float(Progression.gather_tools(sbag, "mining").extra_yield_chance) > 0.0, "a bronze pickaxe in the bag helps mining")
+	check(int(Server.counts.crafted.get("bronze_sword", 0)) == 1, "the playtest counter counts crafts")
+	Town.state.built.erase("forge")
 
 	print("Testing shortcut")
 	Server.check_gather_time = false
