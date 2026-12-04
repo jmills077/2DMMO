@@ -2,7 +2,7 @@ extends StaticBody2D
 ## Something in town that opens a town panel: the stockpile, the round table,
 ## or a guild hall banner. The panels live in scripts/ui/town_ui.gd.
 
-## "stockpile", "round_table" or "guild_hall".
+## "stockpile", "round_table", "guild_hall" or "market".
 @export var kind := "stockpile"
 ## For guild halls: which guild (an id from data/guilds.json).
 @export var guild_id := ""

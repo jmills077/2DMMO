@@ -35,6 +35,8 @@ var _town_ui: Control
 var _health_bar: ColorRect
 var _health_fill: ColorRect
 var _health_text: Label
+var _coins_row: HBoxContainer
+var _coins_text: Label
 var _spirit_banner: Label
 var _gear_row: HBoxContainer
 var _arrow_button: Button
@@ -49,6 +51,7 @@ func _ready() -> void:
 	Inventory.changed.connect(_refresh_inventory)
 	Inventory.changed.connect(_refresh_crafting)
 	Town.changed.connect(_refresh_crafting)
+	Town.changed.connect(_refresh_coins)
 	Combat.health_changed.connect(_on_health_changed)
 	Combat.equipment_changed.connect(_refresh_inventory)
 	Events.toast.connect(_show_toast)
@@ -177,6 +180,12 @@ func _on_health_changed(peer: int) -> void:
 	_health_fill.size.x = round(78.0 * clampf(float(entry[0]) / float(entry[1]), 0.0, 1.0))
 	_health_text.text = "%d / %d" % [int(entry[0]), int(entry[1])]
 	_health_bar.visible = true
+
+
+func _refresh_coins() -> void:
+	var me := Net.player_name
+	_coins_row.visible = me != "" and Town.guild_of(me) != ""
+	_coins_text.text = "%d coins" % Economy.coins_of(me)
 
 
 ## While you're a spirit: which way your body is.
@@ -534,6 +543,21 @@ func _build_layout() -> void:
 	_health_text = _label("")
 	_health_bar.add_child(_health_text)
 	_health_text.position = Vector2(84, -3)
+
+	# Your coins, under your health.
+	_coins_row = HBoxContainer.new()
+	_coins_row.position = Vector2(2, 32)
+	_coins_row.add_theme_constant_override("separation", 1)
+	_coins_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var coin := TextureRect.new()
+	coin.texture = load("res://art/icon_coin.png")
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_coins_row.add_child(coin)
+	_coins_text = _label("")
+	_coins_text.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	_coins_row.add_child(_coins_text)
+	_coins_row.visible = false
+	_root.add_child(_coins_row)
 
 	_invasion_line = _label("")
 	_invasion_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

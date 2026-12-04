@@ -7,16 +7,16 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_elixv"]
 size = Vector2(12, 7)
 
-[node name="OreRock" type="StaticBody2D" unique_id=1842470019]
+[node name="OreRock" type="StaticBody2D" unique_id=1674390021]
 collision_layer = 3
 collision_mask = 0
 script = ExtResource("1_086pr")
 full_texture = ExtResource("2_ovlik")
 depleted_texture = ExtResource("3_11uqb")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1020226508]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=120688084]
 texture = ExtResource("2_ovlik")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1435384832]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=659640197]
 position = Vector2(0, 3)
 shape = SubResource("RectangleShape2D_elixv")
