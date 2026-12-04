@@ -21,5 +21,27 @@
 	"leather_armor": { "name": "Leather Armor", "icon": "res://art/icon_leather_armor.png", "stack": 1, "description": "Supple armor laced with string.", "stats": { "armor": 5, "agility": 4, "durability": 90 }, "slot": "armor" },
 	"wooden_bow": { "name": "Wooden Bow", "icon": "res://art/icon_wooden_bow.png", "stack": 1, "description": "A plank bow with a tailor's string.", "stats": { "damage": 7, "speed": 7, "durability": 70 }, "slot": "weapon", "ranged": true },
 	"spike_trap": { "name": "Spike Trap", "icon": "res://art/icon_spike_trap.png", "stack": 10, "description": "Click it in your bag to set it where you stand. The first invader to step on it takes 15 damage." },
-	"arrow": { "name": "Arrow", "icon": "res://art/icon_arrow.png", "stack": 50, "description": "Shot from a bow. Missed arrows land on the ground; pick them up with E." }
+	"arrow": { "name": "Arrow", "icon": "res://art/icon_arrow.png", "stack": 50, "description": "Shot from a bow. Missed arrows land on the ground; pick them up with E." },
+
+	"copper_ore": { "name": "Copper Ore", "icon": "res://art/icon_copper_ore.png", "stack": 50, "tier": 2, "description": "Tier 2 ore from the Highlands (a few outcrops at the Woods' rocky edge). Smelt into copper ingots." },
+	"tin_ore": { "name": "Tin Ore", "icon": "res://art/icon_tin_ore.png", "stack": 50, "tier": 2, "description": "Tier 2 ore from the Highlands. Mixed with copper to make bronze." },
+	"silver_ore": { "name": "Silver Ore", "icon": "res://art/icon_silver_ore.png", "stack": 50, "tier": 2, "description": "Rare tier 2 ore deep in the Highlands. Only top recipes use it." },
+	"quartz": { "name": "Quartz", "icon": "res://art/icon_quartz.png", "stack": 50, "tier": 2, "description": "Clear crystal from the Highlands. Melted into glass vials for potions." },
+	"hardwood_log": { "name": "Hardwood Log", "icon": "res://art/icon_hardwood_log.png", "stack": 50, "tier": 2, "description": "Ash and old-oak timber from the Whispering Woods. Tier 2 wood." },
+	"pine_log": { "name": "Pine Log", "icon": "res://art/icon_pine_log.png", "stack": 50, "tier": 2, "description": "Light, straight timber from Highland pine stands." },
+	"resin": { "name": "Tree Resin", "icon": "res://art/icon_resin.png", "stack": 50, "tier": 2, "description": "Sticky sap from resin trees in the Woods. Used for pitch, glue and tannin." },
+	"mushroom": { "name": "Mushroom", "icon": "res://art/icon_mushroom.png", "stack": 50, "tier": 2, "description": "Forest-floor mushroom from the Woods. An apothecary ingredient." },
+	"moonpetal": { "name": "Moonpetal", "icon": "res://art/icon_moonpetal.png", "stack": 50, "tier": 2, "description": "A pale flower that grows in the shade of the Woods." },
+	"flax": { "name": "Wild Flax", "icon": "res://art/icon_flax.png", "stack": 50, "tier": 2, "description": "Spun into linen by tailors." },
+	"spider_silk": { "name": "Spider Silk", "icon": "res://art/icon_spider_silk.png", "stack": 50, "tier": 2, "description": "Rare strong thread gathered from webs in the Woods. Top tailor recipes only." },
+	"boar_hide": { "name": "Boar Hide", "icon": "res://art/icon_boar_hide.png", "stack": 50, "tier": 2, "description": "Tough hide from Woods boars." },
+	"bear_hide": { "name": "Bear Hide", "icon": "res://art/icon_bear_hide.png", "stack": 50, "tier": 2, "description": "Rare, thick hide from the Woods' bears. Top leather recipes only." },
+	"goat_fleece": { "name": "Goat Fleece", "icon": "res://art/icon_goat_fleece.png", "stack": 50, "tier": 2, "description": "Sheared from Highland goats. Spun into warm fleece cloth." },
+	"goat_hide": { "name": "Goat Hide", "icon": "res://art/icon_goat_hide.png", "stack": 50, "tier": 2, "description": "Skinned from the Highlands' angry rams." },
+	"mountain_sage": { "name": "Mountain Sage", "icon": "res://art/icon_mountain_sage.png", "stack": 50, "tier": 2, "description": "A hardy Highland herb." },
+	"snowcap": { "name": "Snowcap Flower", "icon": "res://art/icon_snowcap.png", "stack": 50, "tier": 2, "description": "Rare white flower from the snowy Highland peaks." },
+	"small_fish": { "name": "Small Fish", "icon": "res://art/icon_small_fish.png", "stack": 50, "tier": 2, "description": "Caught in fishing spots. Food and bait." },
+	"trout": { "name": "Trout", "icon": "res://art/icon_trout.png", "stack": 50, "tier": 2, "description": "Caught in the forest lake." },
+	"eel": { "name": "Eel", "icon": "res://art/icon_eel.png", "stack": 50, "tier": 2, "description": "Caught in the forest lake. Slippery." },
+	"mountain_char": { "name": "Mountain Char", "icon": "res://art/icon_mountain_char.png", "stack": 50, "tier": 2, "description": "Caught in the cold Highland stream." }
 }

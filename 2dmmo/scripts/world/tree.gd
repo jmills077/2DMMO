@@ -15,13 +15,17 @@ signal state_changed
 @export var logs_min := 2
 @export var logs_max := 3
 @export var extra_sapling_chance := 0.3
+## Shown in prompts ("fell Ash Tree").
+@export var display_name := "tree"
+## What felling it gives (hardwood_log, pine_log, resin...).
+@export var log_item := "log"
+@export var grown_texture: Texture2D = preload("res://art/tree.png")
+@export var stump_texture: Texture2D = preload("res://art/stump.png")
+@export var sapling_texture: Texture2D = preload("res://art/sapling.png")
 
 var _grow_left := 0.0
 
 @onready var sprite: Sprite2D = $Sprite2D
-@onready var grown_texture: Texture2D = preload("res://art/tree.png")
-@onready var stump_texture: Texture2D = preload("res://art/stump.png")
-@onready var sapling_texture: Texture2D = preload("res://art/sapling.png")
 
 
 func _ready() -> void:
@@ -51,7 +55,7 @@ func get_interaction() -> String:
 func get_prompt() -> String:
 	match stage:
 		Stage.GROWN:
-			return "Press E: fell tree"
+			return "Press E: fell %s" % display_name
 		Stage.STUMP:
 			return "Press E: plant a sapling" if Inventory.count_of("sapling") > 0 else "Stump: needs a sapling to replant"
 		Stage.SAPLING:
@@ -79,7 +83,7 @@ func harvest() -> Dictionary:
 	_refresh()
 	state_changed.emit()
 	return {
-		"log": randi_range(logs_min, logs_max),
+		log_item: randi_range(logs_min, logs_max),
 		"sapling": 1 + (1 if randf() < extra_sapling_chance else 0),
 	}
 

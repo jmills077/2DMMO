@@ -95,6 +95,11 @@ func _ready() -> void:
 	_reach_query.shape = circle
 	_reach_query.collision_mask = INTERACT_MASK
 
+	var edges := Zones.world_pixels()
+	camera.limit_left = int(edges.position.x)
+	camera.limit_top = int(edges.position.y)
+	camera.limit_right = int(edges.end.x)
+	camera.limit_bottom = int(edges.end.y)
 	camera.enabled = is_local()
 	if is_local():
 		camera.make_current()
@@ -238,6 +243,22 @@ func _physics_process(delta: float) -> void:
 		_attack()
 	_update_target()
 	_handle_interaction(delta)
+	_check_zone()
+
+
+var _zone_id := ""
+
+
+## Says which zone you walked into ("Whispering Woods - tier 2").
+func _check_zone() -> void:
+	var zone := Zones.zone_at(position)
+	var id := str(zone.get("id", ""))
+	if id == _zone_id or id == "":
+		return
+	var first := _zone_id == ""
+	_zone_id = id
+	if not first:
+		Events.toast.emit("Entering %s (tier %d)" % [zone.name, int(zone.get("tier", 1))])
 
 
 func _follow_network(delta: float) -> void:

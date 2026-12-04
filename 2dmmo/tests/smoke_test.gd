@@ -458,6 +458,43 @@ func _ready() -> void:
 	check(int(saved_world.invasion.number) == 3, "the invasion count is saved")
 	Invasion.reset()
 
+	print("Zones")
+	check(Zones.zones.size() >= 3, "data/zones.json loads (%d zones)" % Zones.zones.size())
+	check(Zones.zone_at(Vector2(-30 * 16, 15 * 16)).get("id", "") == "whispering_woods", "the Woods are west of the Vale")
+	check(Zones.zone_at(Vector2(24 * 16, -10 * 16)).get("id", "") == "stonecrag_highlands", "the Highlands are north of the Vale")
+	var ground: TileMapLayer = main.get_node("Ground")
+	check(ground.get_cell_atlas_coords(Vector2i(0, 15)) == Zones.TILES.path, "the road runs west into the Woods")
+	check(ground.get_cell_atlas_coords(Vector2i(23, 0)) == Zones.TILES.path, "a path runs north into the Highlands")
+	var zone_nodes := {}
+	for node: Node in main.get_node("Entities").get_children():
+		if node.name.begins_with("Z_"):
+			var key := str(node.get("item_id")) if node.get("item_id") != null else (str(node.get("log_item")) if node.get("log_item") != null else str(node.get("carcass_item")))
+			if not zone_nodes.has(key):
+				zone_nodes[key] = node
+	for item_id: String in ["hardwood_log", "pine_log", "resin", "copper_ore", "tin_ore", "silver_ore", "quartz",
+			"mushroom", "moonpetal", "flax", "spider_silk", "mountain_sage", "snowcap", "goat_fleece",
+			"boar_hide", "bear_hide", "goat_hide"]:
+		check(zone_nodes.has(item_id), "a zone has %s" % item_id)
+	Server.check_gather_time = false
+	var copper: Node2D = zone_nodes.get("copper_ore")
+	var had := Inventory.count_of("copper_ore")
+	gather(copper)
+	await get_tree().process_frame
+	check(Inventory.count_of("copper_ore") > had, "mining a Highlands copper rock gives copper ore")
+	var ash: Node2D = zone_nodes.get("hardwood_log")
+	had = Inventory.count_of("hardwood_log")
+	gather(ash)
+	await get_tree().process_frame
+	check(Inventory.count_of("hardwood_log") > had, "felling an ash tree gives hardwood logs")
+	var fishing: Array = main.get_node("Entities").get_children().filter(
+			func(n: Node) -> bool: return str(n.get("display_name")) == "Lake Fishing Spot")
+	check(fishing.size() == 4, "the forest lake has 4 fishing spots")
+	var fish_before := Inventory.count_of("trout") + Inventory.count_of("eel") + Inventory.count_of("small_fish")
+	gather(fishing[0])
+	await get_tree().process_frame
+	check(Inventory.count_of("trout") + Inventory.count_of("eel") + Inventory.count_of("small_fish") > fish_before, "fishing in the lake catches a fish")
+	check(int(Server.counts.gathered.get("copper_ore", 0)) > 0, "the playtest counter counts gathers")
+
 	print("Testing shortcut")
 	Server.check_gather_time = false
 	gather(iron)
