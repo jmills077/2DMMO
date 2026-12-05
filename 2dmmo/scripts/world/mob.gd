@@ -10,6 +10,9 @@ extends CharacterBody2D
 signal state_changed
 
 @export var display_name := "Deer"
+## Which animations to use: a folder in art/creatures/ (deer, wolf, sheep)
+## or art/characters/ (goblin). See scripts/world/sprite_sets.gd.
+@export var sprite_set := "deer"
 @export var max_health := 15
 ## Hostile creatures chase and bite; others wander and flee when hurt.
 @export var hostile := false
@@ -51,8 +54,15 @@ var _flee_left := 0.0
 var _flee_from := Vector2.ZERO
 var _bar: Node2D
 var _wall_wait := -1.0  # raiders: seconds left hacking at the palisade (-1 = not yet)
+# Animation: worked out in every window from how it is moving.
+var _last_pos := Vector2.ZERO
+var _anim_speed := 0.0
+var _still_for := 0.0
+var _action := ""
+var _action_left := 0.0
+var _dir := "down"
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $Sprite2D
 
 
 func _ready() -> void:
@@ -63,8 +73,11 @@ func _ready() -> void:
 	_net_position = position
 	_wander_to = position
 	health = max_health
+	_last_pos = position
+	sprite.sprite_frames = SpriteSets.frames(sprite_set)
+	sprite.position = SpriteSets.foot_offset(sprite_set)
 	_bar = HealthBar.new()
-	_bar.position = Vector2(0, -14)
+	_bar.position = Vector2(0, -35 if SpriteSets.is_character(sprite_set) else -26)
 	add_child(_bar)
 	_refresh()
 
@@ -92,6 +105,11 @@ func gather_duration() -> float:
 	return gather_seconds
 
 
+## The player kneels to skin a body.
+func gather_anim() -> String:
+	return "kneel_work"
+
+
 func harvest() -> Dictionary:
 	state = "gone"
 	_refresh()
@@ -106,6 +124,8 @@ func take_damage(amount: int, attacker_peer: int) -> bool:
 	if state != "alive":
 		return false
 	health = maxi(health - amount, 0)
+	if health > 0:
+		Combat.mob_action(self, "hurt")
 	var attacker := Server.player_node(attacker_peer)
 	if hostile:
 		_target_peer = attacker_peer
@@ -138,7 +158,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if absf(velocity.x) > 0.1:
 		facing_left = velocity.x < 0.0
-	sprite.flip_h = facing_left
+	_animate(delta)
 
 
 func _think(delta: float) -> Vector2:
@@ -152,6 +172,7 @@ func _think(delta: float) -> Vector2:
 			if to_target.length() <= ATTACK_RANGE:
 				if _attack_left <= 0.0:
 					_attack_left = attack_seconds
+					Combat.mob_action(self, "attack")
 					Combat.hurt_player(_target_peer, damage, "a " + display_name)
 				return Vector2.ZERO
 			return to_target.normalized() * speed * 1.5
@@ -194,6 +215,7 @@ func _raid(delta: float) -> Vector2:
 	if to_town.length() <= 18.0:
 		if _attack_left <= 0.0:
 			_attack_left = attack_seconds
+			Combat.mob_action(self, "attack")
 			Invasion.hurt_town(damage)
 		return Vector2.ZERO
 	return to_town.normalized() * speed
@@ -231,7 +253,58 @@ func _follow_network(delta: float) -> void:
 		position = _net_position
 	else:
 		position = position.lerp(_net_position, minf(1.0, delta * 12.0))
-	sprite.flip_h = facing_left
+	_animate(delta)
+
+
+# --- Animation (every window) ---
+
+## A one-off animation: "attack" or "hurt". Sent by the server (combat.gd).
+func play_action(action: String) -> void:
+	if state != "alive":
+		return
+	_action = action
+	_action_left = 0.35
+	sprite.animation = &""  # restart even if it was already playing
+
+
+func _animate(delta: float) -> void:
+	if state != "alive" or sprite.sprite_frames == null:
+		return
+	# How fast it is moving, smoothed, from the change in position.
+	var moved := position - _last_pos
+	_last_pos = position
+	var now_speed := moved.length() / maxf(delta, 0.001)
+	_anim_speed = lerpf(_anim_speed, now_speed, minf(1.0, delta * 10.0))
+	if moved.length() > 0.05:
+		_dir = SpriteSets.dir_of(moved, _dir)
+	_still_for = _still_for + delta if _anim_speed < 3.0 else 0.0
+	_action_left = maxf(_action_left - delta, 0.0)
+	var anim := "idle"
+	if _action_left > 0.0:
+		anim = _action
+	elif _anim_speed > speed * 1.2:
+		anim = "run"
+	elif _anim_speed >= 3.0:
+		anim = "walk"
+	elif _still_for > 2.0 and not hostile:
+		anim = "graze"
+	_play(anim)
+
+
+func _play(anim: String) -> void:
+	var character := SpriteSets.is_character(sprite_set)
+	var wanted := anim
+	if character:
+		# The goblin rig: no walk or graze, its attack is a dagger stab.
+		wanted = {"walk": "run", "graze": "idle", "attack": "attack_dagger"}.get(anim, anim)
+		wanted = "%s_%s" % [wanted, _dir]
+		sprite.flip_h = false
+	else:
+		sprite.flip_h = facing_left
+	if not sprite.sprite_frames.has_animation(wanted):
+		wanted = "idle_%s" % _dir if character else "idle"
+	if sprite.animation != StringName(wanted):
+		sprite.play(StringName(wanted))
 
 
 # --- Saving and syncing ---
@@ -256,9 +329,14 @@ func _refresh() -> void:
 	if sprite == null:
 		return
 	sprite.visible = state != "gone"
-	# A body lies on its side.
-	sprite.rotation = PI / 2.0 if state == "carcass" else 0.0
-	sprite.modulate = Color(0.75, 0.7, 0.7) if state == "carcass" else Color.WHITE
+	# A body plays its death animation and stays on the last frame, lying down.
+	if state == "carcass":
+		var death := "death_%s" % _dir if SpriteSets.is_character(sprite_set) else "death"
+		if sprite.animation != StringName(death) and sprite.sprite_frames.has_animation(death):
+			sprite.play(StringName(death))
+	elif sprite.sprite_frames and String(sprite.animation).begins_with("death"):
+		_play("idle")
+	sprite.modulate = Color(0.85, 0.8, 0.8) if state == "carcass" else Color.WHITE
 	$CollisionShape2D.set_deferred("disabled", state == "gone")
 	if _bar:
 		_bar.ratio = float(health) / max_health if state == "alive" else 1.0

@@ -95,10 +95,9 @@ func _build_player() -> Node:
 	player.collision_mask = LAYER_SOLID
 	player.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 
-	var sprite := Sprite2D.new()
+	# Animated: player.gd picks the male or female sprite set (sprite_sets.gd).
+	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite2D"
-	sprite.texture = load("res://art/player.png")
-	sprite.position = Vector2(0, -4)
 	_add(player, sprite, player)
 	_add(player, _rect_shape(Vector2(8, 5), Vector2(0, 2)), player)
 
@@ -117,7 +116,7 @@ func _build_player() -> Node:
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = "Sync"
 	var config := SceneReplicationConfig.new()
-	for property: String in [".:sync_position", ".:facing_left", ".:roll_angle"]:
+	for property: String in [".:sync_position", ".:facing_left", ".:anim", ".:facing_dir"]:
 		config.add_property(NodePath(property))
 		config.property_set_spawn(NodePath(property), true)
 		config.property_set_replication_mode(NodePath(property),
@@ -181,10 +180,9 @@ func _build_mob() -> Node:
 	mob.collision_layer = LAYER_INTERACT
 	mob.collision_mask = LAYER_SOLID
 	mob.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
-	var sprite := Sprite2D.new()
+	# Animated: mob.gd loads its sprite_set (deer, wolf, goblin...).
+	var sprite := AnimatedSprite2D.new()
 	sprite.name = "Sprite2D"
-	sprite.texture = load("res://art/deer.png")
-	sprite.position = Vector2(0, -4)
 	_add(mob, sprite, mob)
 	_add(mob, _rect_shape(Vector2(10, 5), Vector2(0, 2)), mob)
 	return mob
@@ -295,6 +293,9 @@ func _build_main(tileset: TileSet) -> Node:
 			node.set("yield_max", spec[7])
 			var full: Texture2D = load("res://art/%s.png" % spec[8])
 			node.set("full_texture", full)
+			if spec[0] == "Sheep":
+				node.set("sprite_set", "sheep")
+				node.set("depleted_sprite_set", "sheep_sheared")
 			if spec[9] != "":
 				node.set("depleted_texture", load("res://art/%s.png" % spec[9]))
 			else:
@@ -329,7 +330,7 @@ func _build_main(tileset: TileSet) -> Node:
 		mob.set("damage", 6)
 		mob.set("speed", 34.0)
 		mob.set("respawn_seconds", 60.0)
-		(mob.get_node("Sprite2D") as Sprite2D).texture = load("res://art/wolf.png")
+		mob.set("sprite_set", "wolf")
 		mob.position = _tile_center(wolves[i])
 		_add(entities, mob, main)
 
@@ -339,7 +340,7 @@ func _build_main(tileset: TileSet) -> Node:
 		var stone := Sprite2D.new()
 		stone.name = "Headstone%d" % (i + 1)
 		stone.texture = load("res://art/headstone.png")
-		stone.position = _tile_center(stones[i]) + Vector2(0, -4)
+		stone.position = _tile_center(stones[i]) + Vector2(0, 8 - stone.texture.get_height() / 2.0)
 		_add(entities, stone, main)
 
 	var hud := CanvasLayer.new()

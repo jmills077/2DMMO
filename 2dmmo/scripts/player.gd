@@ -31,8 +31,11 @@ const SNAP_DISTANCE := 48.0
 ## Where this character is, as sent over the network.
 @export var sync_position := Vector2.ZERO
 @export var facing_left := false
-## How far through a roll the sprite has spun (radians), sent to other windows.
-@export var roll_angle := 0.0
+## The animation playing ("idle", "run", "roll", "gather", "mine",
+## "kneel_work", "attack_sword", "shoot_bow", "hurt"), sent to other windows.
+@export var anim := "idle"
+## Which way the character faces: "down", "left", "right" or "up".
+@export var facing_dir := "down"
 
 var _target: Node2D = null
 var _gather_elapsed := 0.0
@@ -50,8 +53,12 @@ var _name_label: Label
 var _health_bar: Node2D
 var _attack_cooldown := 0.0
 var _last_health := -1
+## A one-off animation (attack, hurt) and how long it has left.
+var _action := ""
+var _action_left := 0.0
+var _body_type := ""
 
-@onready var sprite: Sprite2D = $Sprite2D
+@onready var sprite: AnimatedSprite2D = $Sprite2D
 @onready var camera: Camera2D = $Camera2D
 
 
@@ -66,15 +73,17 @@ func _ready() -> void:
 	_name_label = Label.new()
 	_name_label.text = player_name
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.position = Vector2(-40, -24)
+	_name_label.position = Vector2(-40, -47)
 	_name_label.size = Vector2(80, 10)
 	_name_label.add_theme_font_size_override("font_size", 8)
 	_name_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_name_label.add_theme_constant_override("outline_size", 2)
 	add_child(_name_label)
 	Town.changed.connect(_update_label)
+	Town.changed.connect(_refresh_body)
+	_refresh_body()
 	_health_bar = preload("res://scripts/world/health_bar.gd").new()
-	_health_bar.position = Vector2(0, -14)
+	_health_bar.position = Vector2(0, -35)
 	add_child(_health_bar)
 	Combat.health_changed.connect(_on_health_changed)
 	Combat.dead_changed.connect(_on_dead_changed)
@@ -127,6 +136,8 @@ func _on_health_changed(peer: int) -> void:
 	if _last_health >= 0 and int(entry[0]) < _last_health and not is_spirit():
 		sprite.modulate = Color(1.0, 0.35, 0.35)
 		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.25)
+		if is_local():
+			_start_action("hurt", 0.2)
 	_last_health = int(entry[0])
 
 
@@ -148,6 +159,48 @@ func _update_label() -> void:
 	_name_label.tooltip_text = str(guild.get("member", ""))
 
 
+## Male or female, chosen with the guild (Town state). Swaps the sprite set.
+func _refresh_body() -> void:
+	var wanted := Town.body_of(player_name)
+	if wanted == _body_type:
+		return
+	_body_type = wanted
+	sprite.sprite_frames = SpriteSets.frames(wanted)
+	sprite.position = SpriteSets.foot_offset(wanted)
+	sprite.animation = &""
+	_apply_anim()
+
+
+## Plays the synced animation in the synced direction.
+func _apply_anim() -> void:
+	if sprite.sprite_frames == null:
+		return
+	var wanted := StringName("%s_%s" % [anim, facing_dir])
+	if not sprite.sprite_frames.has_animation(wanted):
+		wanted = StringName("idle_%s" % facing_dir)
+	if sprite.animation != wanted or not sprite.is_playing() and sprite.sprite_frames.get_animation_loop(wanted):
+		sprite.play(wanted)
+
+
+func _start_action(action: String, seconds: float) -> void:
+	_action = action
+	_action_left = seconds
+	anim = action
+	sprite.animation = &""  # restart it even if the same action is playing
+	_apply_anim()
+
+
+## The local player's animation, from what it is doing right now.
+func _pick_anim(moving: bool) -> String:
+	if _action_left > 0.0:
+		return _action
+	if _roll_left > 0.0:
+		return "roll"
+	if _gather_state != "" and _target:
+		return _target.gather_anim() if _target.has_method("gather_anim") else "gather"
+	return "run" if moving else "idle"
+
+
 func _physics_process(delta: float) -> void:
 	if not is_local():
 		_follow_network(delta)
@@ -167,17 +220,16 @@ func _physics_process(delta: float) -> void:
 	if _roll_left > 0.0:
 		_roll_left -= delta
 		velocity = _roll_direction * SPEED * ROLL_SPEED_MULTIPLIER
-		var spin := 1.0 - maxf(_roll_left, 0.0) / ROLL_SECONDS
-		roll_angle = TAU * spin * (-1.0 if _roll_direction.x < 0.0 else 1.0)
-		if _roll_left <= 0.0:
-			roll_angle = 0.0
 	else:
 		velocity = direction * SPEED
 	move_and_slide()
 	if direction.x != 0.0:
 		facing_left = direction.x < 0.0
-	sprite.flip_h = facing_left
-	sprite.rotation = roll_angle
+	var moving_dir := _roll_direction if _roll_left > 0.0 else direction
+	facing_dir = SpriteSets.dir_of(moving_dir, facing_dir)
+	_action_left = maxf(_action_left - delta, 0.0)
+	anim = _pick_anim(direction != Vector2.ZERO)
+	_apply_anim()
 	sync_position = position
 
 	_cooldown = maxf(_cooldown - delta, 0.0)
@@ -193,8 +245,7 @@ func _follow_network(delta: float) -> void:
 		position = sync_position
 	else:
 		position = position.lerp(sync_position, minf(1.0, delta * 15.0))
-	sprite.flip_h = facing_left
-	sprite.rotation = roll_angle
+	_apply_anim()
 
 
 func _update_target() -> void:
@@ -239,6 +290,10 @@ func _attack() -> void:
 	var weapon: Dictionary = Combat.equipment.get("weapon", {})
 	_attack_cooldown = Combat.attack_seconds(weapon) if not weapon.is_empty() else 0.3
 	_reset_gather()
+	if not weapon.is_empty():
+		var ranged := bool(GameData.get_item(weapon.id).get("ranged", false))
+		facing_dir = SpriteSets.dir_of(_last_direction, facing_dir)
+		_start_action("shoot_bow" if ranged else "attack_sword", 0.33 if ranged else 0.29)
 	Combat.request_attack.rpc_id(1, _last_direction)
 
 

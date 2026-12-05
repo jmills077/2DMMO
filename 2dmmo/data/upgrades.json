@@ -3,7 +3,7 @@
 		"id": "palisade", "name": "Palisade",
 		"description": "A log wall around the town. Invaders are held at its gates for 8 seconds.",
 		"cost": { "log": 20, "plank": 10 },
-		"art": "res://art/palisade.png",
+		"art": "res://art/palisade.png", "art_region": [8, 0, 16, 40],
 		"ring": [17, 10, 30, 20], "gaps": [[17, 15], [30, 15]]
 	},
 	{

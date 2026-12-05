@@ -11,11 +11,11 @@ extends StaticBody2D
 	set(value):
 		texture = value
 		if is_node_ready():
-			$Sprite2D.texture = value
+			_show_texture()
 
 
 func _ready() -> void:
-	$Sprite2D.texture = texture
+	_show_texture()
 	var cloth := get_node_or_null("Cloth") as Sprite2D
 	if cloth:
 		cloth.visible = kind == "guild_hall"
@@ -23,6 +23,18 @@ func _ready() -> void:
 		if not guild.is_empty():
 			cloth.modulate = Color(str(guild.color))
 			display_name = "%s Hall" % guild.name
+
+
+## Keep the base of the picture on the tile, however tall it is.
+func _show_texture() -> void:
+	var sprite := $Sprite2D as Sprite2D
+	sprite.texture = texture
+	if texture:
+		sprite.position = Vector2(0, 8 - texture.get_height() / 2.0)
+	var cloth := get_node_or_null("Cloth") as Sprite2D
+	if cloth and cloth.texture and texture:
+		# The cloth hangs near the top of the pole.
+		cloth.position = Vector2(0, 8 - texture.get_height() + 4 + cloth.texture.get_height() / 2.0)
 
 
 func get_interaction() -> String:

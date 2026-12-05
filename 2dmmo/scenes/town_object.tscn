@@ -7,19 +7,19 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wxsav"]
 size = Vector2(12, 6)
 
-[node name="TownObject" type="StaticBody2D" unique_id=51024281]
+[node name="TownObject" type="StaticBody2D" unique_id=1011393666]
 collision_layer = 3
 collision_mask = 0
 script = ExtResource("1_46t3w")
 texture = ExtResource("2_8k641")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1692148381]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=269168207]
 texture = ExtResource("2_8k641")
 
-[node name="Cloth" type="Sprite2D" parent="." unique_id=1547969083]
+[node name="Cloth" type="Sprite2D" parent="." unique_id=1489287507]
 visible = false
 texture = ExtResource("3_l4431")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=959443029]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=552950423]
 position = Vector2(0, 4)
 shape = SubResource("RectangleShape2D_wxsav")
