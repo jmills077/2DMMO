@@ -80,11 +80,15 @@ func add_player(peer_id: int, wanted_name: String) -> String:
 	bag.load_save_data(record.get("inventory", []))
 	_names[peer_id] = player_name
 	_bags[peer_id] = bag
+	var start := Vector2(float(record.get("x", SPAWN_POINT.x)), float(record.get("y", SPAWN_POINT.y)))
+	# Saved somewhere that is now sea or rock (the map changed)? Start in town.
+	if not Zones.is_open_ground(start):
+		start = SPAWN_POINT
 	world.spawn_player({
 		"id": peer_id,
 		"name": player_name,
-		"x": float(record.get("x", SPAWN_POINT.x)),
-		"y": float(record.get("y", SPAWN_POINT.y)),
+		"x": start.x,
+		"y": start.y,
 	})
 	send_bag(peer_id)
 	Combat.player_joined(peer_id, record)

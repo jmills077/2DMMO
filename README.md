@@ -128,6 +128,16 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - So every tool, part and material can be crafted yourself or bought from another player.
 - Data: `data/economy.json` (starting coins, town prices, trainer ranks and prices, market fee and listing limit).
 
+## World map v2: the island
+
+![The island](tools/world_map/world_map_preview.png)
+
+- The world is now one island, about 384 x 256 tiles, split into 9 zones (plus Gull Isle). Safe in the west, dangerous in the east. The sea around it can't be crossed.
+- **Home Vale** (tier 1) sits in the middle of the west, where the river runs past town. Roads now leave town by all four gates.
+- **Stonecrag Highlands** moved north-west of town (take the north road to Mistfall Lake). **Whispering Woods** moved south-west (take the west road; it bends south to the forest lake).
+- New zones you can walk into, with ground and scenery but no resources yet: **Saltwind Coast** (south), **Sunscorch Scrub** (the plains east of town), **Frostpine Tundra** (the far north and the long west arm), **Mirefen Swamp** (south-east), **Emberpeak** (the volcano in the south-east corner) and **Blighted Wastes** (the east hills: Shatterscar Canyon leads from Wrecker's Point up to Hollowcrown Keep).
+- If your saved character stood somewhere that is now sea or rock, they start in town.
+
 ## Changing the game without code
 
 - **Items:** `2dmmo/data/items.json` (name, icon, stack size, stats)
@@ -135,7 +145,8 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - **Coins, prices and trainers:** `2dmmo/data/economy.json`
 - **Guilds:** `2dmmo/data/guilds.json` (name, color, description)
 - **Town upgrades:** `2dmmo/data/upgrades.json` (cost, art, where it is drawn on the map)
-- **Zones:** `2dmmo/data/zones.json` (where each zone is, its ground, and every resource node and creature: counts, respawn times, yields). Restart the game to see changes. The file starts with a short guide.
+- **Zones:** `2dmmo/data/zones.json` (each zone's name, tier, small ground details, and every resource node and creature: counts, respawn times, yields). Restart the game to see changes. The file starts with a short guide.
+- **Island map:** `2dmmo/data/world_terrain.png` (one pixel = one ground tile) and `2dmmo/data/world_zones.png` (one pixel = which zone the tile is in). You can paint them in Pixelorama, using only the colors listed in `2dmmo/data/world_map.json`. Clear pixels keep Home Vale's hand-made map.
 - **Art:** replace any PNG in `2dmmo/art/` with your own art of the same name. Item icons are 16 x 16. World objects can be any size: the bottom row of the picture sits on the tile.
 - **Animations:** `2dmmo/art/characters/<male|female|goblin>/<anim>.png` (frames 32 x 40, rows Down, Left, Right, Up) and `2dmmo/art/creatures/<deer|wolf|sheep|sheep_sheared>/<anim>.png` (frames 32 x 32, one row facing right). The number of frames comes from the sheet's width. Frame speeds are listed at the top of `scripts/world/sprite_sets.gd`.
 - **Map:** open `scenes/main.tscn` and paint on the Ground layer, or drag rocks and trees around.
@@ -149,3 +160,5 @@ To play with someone on your home network, start the game with `-- --host` on yo
 | Run a server with no player of its own | `godot --headless --path . -- --server` |
 | Rebuild scenes from scratch (overwrites map edits) | `godot --headless --path . res://tools/build_scenes.tscn` |
 | Regenerate placeholder art (run from the repo root) | `python3 tools/make_placeholder_art.py` |
+| Regenerate the island map (repo root; overwrites hand edits to the map pictures) | `python3 tools/world_map/make_world_map.py` |
+| Rebuild the extra ground tiles in `art/terrain.png` (repo root) | `python3 tools/world_map/terrain_tiles.py` |

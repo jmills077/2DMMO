@@ -438,14 +438,20 @@ func _receive_mob_action(path: String, action: String) -> void:
 		mob.play_action(action)
 
 
+const MOB_SYNC_BATCH := 16
+
+
 func _sync_mobs() -> void:
 	var data: Array = []
 	for mob: Node2D in get_tree().get_nodes_in_group("mob"):
 		if mob.is_alive():
 			data.append([Server.path_of(mob), mob.global_position, mob.facing_left])
-	if not data.is_empty():
+	# Sent in small batches so each message fits in one network packet
+	# (the island has more creatures than one packet holds).
+	for start in range(0, data.size(), MOB_SYNC_BATCH):
+		var batch := data.slice(start, start + MOB_SYNC_BATCH)
 		for peer: int in multiplayer.get_peers():
-			_receive_mobs.rpc_id(peer, data)
+			_receive_mobs.rpc_id(peer, batch)
 
 
 # --- Messages from the server (each runs on a player's machine) ---
