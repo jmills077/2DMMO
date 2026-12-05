@@ -7,3 +7,6 @@
 Thumbs.db
 *.tmp
 .vscode/
+
+# Browser build, logs and the tunnel tool made by play_in_browser.bat
+/build/

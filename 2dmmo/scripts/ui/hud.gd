@@ -446,7 +446,7 @@ func _on_host_pressed() -> void:
 func _on_join_pressed() -> void:
 	Net.player_name = _name_field.text
 	var address := _address_field.text.strip_edges()
-	Net.join(address if address != "" else "127.0.0.1")
+	Net.join(address)
 	_connect_panel.visible = false
 	_update_blocking()
 
@@ -659,11 +659,16 @@ func _build_layout() -> void:
 	_name_field = _line_edit("")
 	menu[1].add_child(_name_field)
 	menu[1].add_child(_label("Server address (to join)"))
-	_address_field = _line_edit("127.0.0.1")
+	var link := Net.web_link_options()
+	_name_field.text = str(link.get("name", ""))
+	_address_field = _line_edit(str(link.get("server", "127.0.0.1")))
 	menu[1].add_child(_address_field)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	for pair: Array in [["Host a game", _on_host_pressed], ["Join", _on_join_pressed]]:
+	# A browser can't host a game, so the web version only offers Join.
+	var choices: Array = [["Join", _on_join_pressed]] if OS.has_feature("web") \
+			else [["Host a game", _on_host_pressed], ["Join", _on_join_pressed]]
+	for pair: Array in choices:
 		var button := Button.new()
 		button.text = pair[0]
 		button.add_theme_font_size_override("font_size", FONT_SIZE)
