@@ -15,9 +15,26 @@ Each server is a town of crafters preparing for waves of invasion. Players gathe
 2. Tick **Enable Multiple Instances** and set the count to 2 or 3.
 3. Press **Play**. Each window is a different player: the first hosts, the others join it automatically. The top-left line says who each window is (Tester1, Tester2...).
 
-The Output panel will show "Couldn't create an ENet host" once per joining window. That is expected: it is the window finding that someone is already hosting, then joining instead.
+The Output panel may show an error about the port being in use once per joining window. That is expected: it is the window finding that someone is already hosting, then joining instead.
 
-To play with someone on your home network, start the game with `-- --host` on your computer and `-- --join=YOUR_IP` on theirs. Playing over the internet comes in milestone 5.
+To play with someone on your home network, start the game with `-- --host` on your computer and `-- --join=YOUR_IP` on theirs.
+
+### Playing in a web browser
+
+Double-click **`play_in_browser.bat`** in the repository folder. It builds the browser version, starts the game server on your PC, and gives you a link anyone can open in Chrome, Edge or Firefox to play. The link is copied for you and opens in your browser. Keep the black window open while people play, and press Enter in it to stop.
+
+```
+ Player's browser ──https──▶ Cloudflare quick tunnel ──▶ your PC: web page (build/web)
+        │
+        └──────────wss──────▶ Cloudflare quick tunnel ──▶ your PC: game server (port 24680)
+```
+
+- **First time only:** in Godot, open **Editor > Manage Export Templates** and click **Download and Install**. The script tells you if this is missing. It also downloads Cloudflare's free tunnel tool (`cloudflared.exe`) into `build/`; no account is needed.
+- The link looks like `https://xxxx.trycloudflare.com/?server=wss://yyyy.trycloudflare.com`. Add `&name=Bob` to the end to pick a name. It changes every time you run the script.
+- The desktop game can join the same server: type the `wss://...` part as the server address.
+- The browser can't host a game, so the web version only has a Join button.
+- If it can't find Godot, run it from a command prompt with the path: `play_in_browser.bat -Godot "C:\path\to\Godot_v4.7-stable_win64.exe"`. `-Fresh` starts the world over.
+- The world is saved on your PC every minute, the same file the `--server` option uses.
 
 | Key | Action |
 | --- | --- |
@@ -158,6 +175,7 @@ To play with someone on your home network, start the game with `-- --host` on yo
 | Run the automated checks | `godot --headless --path . res://tests/smoke_test.tscn` |
 | Run the three-player network test | `GODOT=godot tests/net_test.sh` |
 | Run a server with no player of its own | `godot --headless --path . -- --server` |
+| Export the browser version | `godot --headless --path . --export-release Web ../build/web/index.html` |
 | Rebuild scenes from scratch (overwrites map edits) | `godot --headless --path . res://tools/build_scenes.tscn` |
 | Regenerate placeholder art (run from the repo root) | `python3 tools/make_placeholder_art.py` |
 | Regenerate the island map (repo root; overwrites hand edits to the map pictures) | `python3 tools/world_map/make_world_map.py` |
