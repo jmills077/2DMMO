@@ -7,6 +7,7 @@ extends Node2D
 
 func _ready() -> void:
 	Server.world = self
+	Zones.build(self)
 	spawner.spawn_function = _make_player
 	Net.start_from_launch_options.call_deferred()
 

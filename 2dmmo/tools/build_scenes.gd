@@ -16,6 +16,9 @@ const FLOWERS := Vector2i(1, 0)
 const PATH := Vector2i(2, 0)
 const WATER := Vector2i(3, 0)
 const FLOOR := Vector2i(4, 0)
+# Zone tiles (painted by autoload/zones.gd from data/zones.json)
+const ZONE_TILES := [Vector2i(5, 0), Vector2i(6, 0), Vector2i(7, 0), Vector2i(8, 0), Vector2i(9, 0)]
+const CLIFF := Vector2i(9, 0)
 
 # Physics layers: 1 = solid world, 2 = interactable, 3 = player
 const LAYER_SOLID := 1
@@ -76,14 +79,15 @@ func _build_tileset() -> TileSet:
 	var source := TileSetAtlasSource.new()
 	source.texture = load("res://art/terrain.png")
 	source.texture_region_size = Vector2i(TILE, TILE)
-	for coords: Vector2i in [GRASS, FLOWERS, PATH, WATER, FLOOR]:
+	for coords: Vector2i in [GRASS, FLOWERS, PATH, WATER, FLOOR] + ZONE_TILES:
 		source.create_tile(coords)
 	tileset.add_source(source, 0)
-	var water := source.get_tile_data(WATER, 0)
-	water.add_collision_polygon(0)
 	var h := TILE / 2.0
-	water.set_collision_polygon_points(0, 0, PackedVector2Array([
-		Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]))
+	for solid: Vector2i in [WATER, CLIFF]:
+		var data := source.get_tile_data(solid, 0)
+		data.add_collision_polygon(0)
+		data.set_collision_polygon_points(0, 0, PackedVector2Array([
+			Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]))
 	return tileset
 
 

@@ -93,12 +93,22 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - Bodies (players and creatures) play their death animation and lie on the ground.
 - Trees, rocks, stations and town buildings use the new, bigger art. The palisade is a proper fence.
 
+## Zones, phase 1: Whispering Woods and Stonecrag Highlands
+
+- **Whispering Woods** (tier 2): walk west along the road. Ash and old-oak trees (hardwood logs), resin trees, mushrooms, moonpetal, wild flax, spider webs (silk, rare), a few copper outcrops on the rocky north-east edge, boars, bears (rare, they attack) and a lake with fishing spots (trout, eels).
+- **Stonecrag Highlands** (tier 2): take the path north out of the sheep pasture. Copper, tin, coal seams, quartz, silver (rare, in the snow), pines, mountain sage, snowcap (rare), goats to shear for fleece, angry rams to skin for goat hide, and a cold stream with mountain char. Cross the stream at the ford.
+- **Home Vale** has a small pond in the south-east corner with small fish.
+- A message says which zone you're entering. Fishing works like gathering: stand on the shore and press E.
+- Every tier-2 material exists now; the crafting update adds the recipes that use them.
+- **Playtest counter**: each save writes `playtest_counts.json` (in Godot's user folder: Project > Open User Data Folder) with how many of each item were gathered and crafted.
+
 ## Changing the game without code
 
 - **Items:** `2dmmo/data/items.json` (name, icon, stack size, stats)
 - **Recipes:** `2dmmo/data/recipes.json` (guild, inputs, output, high quality chance, starter)
 - **Guilds:** `2dmmo/data/guilds.json` (name, color, description)
 - **Town upgrades:** `2dmmo/data/upgrades.json` (cost, art, where it is drawn on the map)
+- **Zones:** `2dmmo/data/zones.json` (where each zone is, its ground, and every resource node and creature: counts, respawn times, yields). Restart the game to see changes. The file starts with a short guide.
 - **Art:** replace any PNG in `2dmmo/art/` with your own art of the same name. Item icons are 16 x 16. World objects can be any size: the bottom row of the picture sits on the tile.
 - **Animations:** `2dmmo/art/characters/<male|female|goblin>/<anim>.png` (frames 32 x 40, rows Down, Left, Right, Up) and `2dmmo/art/creatures/<deer|wolf|sheep|sheep_sheared>/<anim>.png` (frames 32 x 32, one row facing right). The number of frames comes from the sheet's width. Frame speeds are listed at the top of `scripts/world/sprite_sets.gd`.
 - **Map:** open `scenes/main.tscn` and paint on the Ground layer, or drag rocks and trees around.

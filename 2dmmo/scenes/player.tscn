@@ -19,18 +19,18 @@ properties/3/path = NodePath(".:facing_dir")
 properties/3/spawn = true
 properties/3/replication_mode = 2
 
-[node name="Player" type="CharacterBody2D" unique_id=1553784665]
+[node name="Player" type="CharacterBody2D" unique_id=2016754018]
 collision_layer = 4
 motion_mode = 1
 script = ExtResource("1_3vyb7")
 
-[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1000615590]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1884225967]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=436551554]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1064557187]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_g2els")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1471730187]
+[node name="Camera2D" type="Camera2D" parent="." unique_id=876792548]
 limit_left = 0
 limit_top = 0
 limit_right = 768
@@ -38,5 +38,5 @@ limit_bottom = 480
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="Sync" type="MultiplayerSynchronizer" parent="." unique_id=633254063]
+[node name="Sync" type="MultiplayerSynchronizer" parent="." unique_id=414553776]
 replication_config = SubResource("SceneReplicationConfig_qhqgy")

@@ -23,6 +23,9 @@ signal state_changed
 ## Optional: an animated creature instead of a picture (sheep). A folder in
 ## art/creatures/; the depleted one is shown after gathering (sheared sheep).
 @export var sprite_set := ""
+## Optional: {item: weight}. Each gather gives one of these items (fishing)
+## instead of item_id.
+@export var drops: Dictionary = {}
 @export var depleted_sprite_set := ""
 
 var depleted := false
@@ -76,7 +79,21 @@ func harvest() -> Dictionary:
 	_respawn_left = respawn_seconds
 	_refresh()
 	state_changed.emit()
-	return {item_id: randi_range(yield_min, yield_max)}
+	return {_pick_drop(): randi_range(yield_min, yield_max)}
+
+
+func _pick_drop() -> String:
+	if drops.is_empty():
+		return item_id
+	var total := 0.0
+	for id: String in drops:
+		total += float(drops[id])
+	var roll := randf() * total
+	for id: String in drops:
+		roll -= float(drops[id])
+		if roll <= 0.0:
+			return id
+	return str(drops.keys()[0])
 
 
 func get_save_state() -> Dictionary:

@@ -181,7 +181,10 @@ func request_gather_finish(path: String) -> void:
 		if ratio < zone - GATHER_TIMING_SLACK or ratio > zone + GATHER_ZONE_WIDTH + GATHER_TIMING_SLACK:
 			toast(peer, "Missed!")
 			return
-	_give(peer, target.harvest())
+	var rewards: Dictionary = target.harvest()
+	for id: String in rewards:
+		count("gathered", id, int(rewards[id]))
+	_give(peer, rewards)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -297,6 +300,7 @@ func save_world() -> void:
 		push_error("Could not write %s" % save_path)
 		return
 	file.store_string(JSON.stringify(data, "\t"))
+	_save_counts()
 
 
 func _load_world() -> void:
@@ -364,6 +368,24 @@ func reachable(peer_id: int, path: String) -> Node2D:
 		toast(peer_id, "Too far away")
 		return null
 	return target
+
+
+## Playtest counter: how many of each item were gathered and crafted, so we
+## can see which nodes run dry and which recipes nobody makes. Written to
+## user://playtest_counts.json every time the world saves.
+var counts := {"gathered": {}, "crafted": {}}
+
+
+func count(kind: String, item_id: String, amount: int) -> void:
+	var table: Dictionary = counts.get(kind, {})
+	table[item_id] = int(table.get(item_id, 0)) + amount
+	counts[kind] = table
+
+
+func _save_counts() -> void:
+	var file := FileAccess.open("user://playtest_counts.json", FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(counts, "\t", true))
 
 
 func _give(peer_id: int, rewards: Dictionary) -> void:
