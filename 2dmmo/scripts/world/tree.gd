@@ -67,6 +67,10 @@ func gather_duration() -> float:
 	return fell_seconds
 
 
+func gather_skill() -> String:
+	return "forestry"
+
+
 ## The player swings an axe.
 func gather_anim() -> String:
 	return "gather"

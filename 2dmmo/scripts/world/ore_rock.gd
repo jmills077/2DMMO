@@ -68,6 +68,18 @@ func gather_duration() -> float:
 	return gather_seconds
 
 
+## Which gathering tools help here (data/items.json "tool": {"gather": ...}).
+func gather_skill() -> String:
+	match verb:
+		"mine":
+			return "mining"
+		"fish at":
+			return "fishing"
+		"pick", "collect":
+			return "herbalism"
+	return ""
+
+
 ## How the player looks while gathering: swinging a pickaxe or kneeling.
 func gather_anim() -> String:
 	return "mine" if verb == "mine" else "kneel_work"

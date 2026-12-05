@@ -156,8 +156,9 @@ func request_gather_start(path: String) -> void:
 		toast(peer, "Someone got there first")
 		return
 	var zone_start := randf_range(GATHER_ZONE_EARLIEST, GATHER_ZONE_LATEST)
-	_gathering[peer] = {"path": path, "since": Time.get_ticks_msec(), "zone": zone_start}
-	_call_on(peer, "_receive_gather_zone", [path, zone_start, GATHER_ZONE_WIDTH])
+	var width := _gather_width(peer, target)
+	_gathering[peer] = {"path": path, "since": Time.get_ticks_msec(), "zone": zone_start, "width": width}
+	_call_on(peer, "_receive_gather_zone", [path, zone_start, width])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -178,10 +179,21 @@ func request_gather_finish(path: String) -> void:
 			return
 		var ratio: float = (Time.get_ticks_msec() - int(started.since)) / (target.gather_duration() * 1000.0)
 		var zone := float(started.zone)
-		if ratio < zone - GATHER_TIMING_SLACK or ratio > zone + GATHER_ZONE_WIDTH + GATHER_TIMING_SLACK:
+		var width := float(started.get("width", GATHER_ZONE_WIDTH))
+		if ratio < zone - GATHER_TIMING_SLACK or ratio > zone + width + GATHER_TIMING_SLACK:
 			toast(peer, "Missed!")
 			return
 	var rewards: Dictionary = target.harvest()
+	# Tools in the bag (pickaxe, rod, bait...) can give one extra.
+	var skill: String = target.gather_skill() if target.has_method("gather_skill") else ""
+	var bag := bag_of(peer)
+	if skill != "" and bag:
+		var tools := Progression.gather_tools(bag, skill)
+		for id: String in tools.consume:
+			bag.remove_item(id, 1)
+		if not rewards.is_empty() and randf() < float(tools.extra_yield_chance):
+			var first: String = rewards.keys()[0]
+			rewards[first] = int(rewards[first]) + 1
 	for id: String in rewards:
 		count("gathered", id, int(rewards[id]))
 	_give(peer, rewards)
@@ -202,13 +214,16 @@ func request_use(path: String) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func request_craft(recipe_id: String) -> void:
+## hits: how many steps of the crafting timing game were hit (gear, tools);
+## -1 for recipes without the timing game.
+func request_craft(recipe_id: String, hits := -1) -> void:
 	if not multiplayer.is_server():
 		return
 	var peer := sender()
 	var recipe := Crafting.find_recipe(recipe_id)
 	if recipe.is_empty() or bag_of(peer) == null:
 		return
+	var player_name := name_of(peer)
 	var guild := str(recipe.get("guild", ""))
 	if Combat.is_dead(peer):
 		toast(peer, "Spirits can't craft")
@@ -216,20 +231,42 @@ func request_craft(recipe_id: String) -> void:
 	# Recipes made in the bag (arrows) are for everyone.
 	if bool(recipe.get("in_bag", false)):
 		guild = ""
-	elif not Town.knows_recipe(name_of(peer), recipe_id):
+	elif not Town.knows_recipe(player_name, recipe_id):
 		toast(peer, "You don't know that recipe")
 		return
-	if guild != "" and Town.guild_of(name_of(peer)) != guild:
+	if guild != "" and Town.guild_of(player_name) != guild:
 		toast(peer, "Only %s can craft that" % GameData.get_guild(guild).get("name", guild))
 		return
-	var result := Crafting.craft(bag_of(peer), recipe)
-	send_bag(peer)
+	var blocker := Progression.recipe_blocker(player_name, recipe)
+	if blocker != "":
+		toast(peer, blocker)
+		return
+	var category := str(recipe.get("category", ""))
+	var opts := {
+		"maker": player_name,
+		"extra_output_chance": Progression.talent_value(player_name, "extra_output", category),
+		"save_chance": Progression.talent_value(player_name, "save_materials"),
+	}
+	if Progression.uses_minigame(recipe):
+		opts.quality = Progression.roll_quality(player_name, recipe, maxi(hits, 0), bag_of(peer),
+				Combat.buff_value(peer, "craft_quality"))
+	var result := Crafting.craft(bag_of(peer), recipe, opts)
 	if not result.ok:
+		send_bag(peer)
 		toast(peer, result.reason)
-	elif result.high_quality:
-		toast(peer, "High quality %s!" % GameData.item_name(result.item))
-	else:
-		toast(peer, "Crafted %s" % GameData.item_name(result.item))
+		return
+	count("crafted", result.item, int(result.count))
+	var xp_message := Progression.award_craft(player_name, recipe)
+	if xp_message != "":
+		Town.publish()
+	send_bag(peer)
+	var made := "%s%s" % ["%d x " % result.count if int(result.count) > 1 else "", GameData.item_name(result.item)]
+	if str(result.get("quality", "")) != "":
+		made = "%s %s" % [result.quality, made]
+	var line := "Crafted %s" % made
+	if str(result.get("saved", "")) != "":
+		line += " (saved 1 %s)" % GameData.item_name(result.saved)
+	toast(peer, line + ("  " + xp_message if xp_message != "" else ""))
 
 
 ## Testing shortcut (F9): every rock, sheep, deer, herb and tree comes back.
@@ -368,6 +405,15 @@ func reachable(peer_id: int, path: String) -> Node2D:
 		toast(peer_id, "Too far away")
 		return null
 	return target
+
+
+## The green zone's width: wider with a gathering tool or a perk.
+func _gather_width(peer: int, target: Node) -> float:
+	var width := GATHER_ZONE_WIDTH + Progression.perk_value(name_of(peer), "gather_zone")
+	var skill: String = target.gather_skill() if target.has_method("gather_skill") else ""
+	if skill != "" and bag_of(peer):
+		width += float(Progression.gather_tools(bag_of(peer), skill).zone_bonus)
+	return minf(width, 0.4)
 
 
 ## Playtest counter: how many of each item were gathered and crafted, so we

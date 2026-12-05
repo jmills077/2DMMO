@@ -1,23 +1,11 @@
 [
-	{
-		"id": "palisade", "name": "Palisade",
-		"description": "A log wall around the town. Invaders are held at its gates for 8 seconds.",
-		"cost": { "log": 20, "plank": 10 },
-		"art": "res://art/palisade.png", "art_region": [8, 0, 16, 40],
-		"ring": [17, 10, 30, 20], "gaps": [[17, 15], [30, 15]]
-	},
-	{
-		"id": "watchtower", "name": "Watchtower",
-		"description": "Shoots the nearest invader within 7 tiles every 2 seconds.",
-		"cost": { "log": 8, "plank": 6, "iron_ingot": 2 },
-		"art": "res://art/watchtower.png",
-		"tiles": [[29, 11]]
-	},
-	{
-		"id": "silo", "name": "Supply Silo",
-		"description": "Saves the town once if an invasion breaks through. The silo is destroyed and the stockpile loses half its stock.",
-		"cost": { "plank": 8, "iron_ingot": 2, "log": 4 },
-		"art": "res://art/silo.png",
-		"tiles": [[18, 11]]
-	}
+	{"id": "palisade", "name": "Palisade", "description": "A log wall around the town. Invaders are held at its gates for 8 seconds.", "cost": {"log": 20, "plank": 10}, "art": "res://art/palisade.png", "art_region": [8, 0, 16, 40], "ring": [17, 10, 30, 20], "gaps": [[17, 15], [30, 15]]},
+	{"id": "watchtower", "name": "Watchtower", "description": "Shoots the nearest invader within 7 tiles every 2 seconds.", "cost": {"log": 8, "plank": 6, "iron_ingot": 2}, "art": "res://art/watchtower.png", "tiles": [[29, 11]]},
+	{"id": "silo", "name": "Supply Silo", "description": "Saves the town once if an invasion breaks through. The silo is destroyed and the stockpile loses half its stock.", "cost": {"plank": 8, "iron_ingot": 2, "log": 4}, "art": "res://art/silo.png", "tiles": [[18, 11]]},
+	{"id": "forge", "name": "Forge", "station": true, "description": "Blacksmiths need it for tier 2 weapons, armor and tools. Apothecaries melt quartz into glass vials here.", "cost": {"iron_ingot": 4, "plank": 6, "leather_strap": 2, "cogwheel": 2}, "art": "res://art/furnace.png", "tiles": [[19, 17]]},
+	{"id": "sawmill", "name": "Sawmill", "station": true, "description": "Woodworkers need it for tier 2 bows, staves and shields.", "cost": {"plank": 6, "iron_ingot": 3, "cogwheel": 2}, "art": "res://art/workbench.png", "tiles": [[21, 17]]},
+	{"id": "loom", "name": "Loom", "station": true, "description": "Tailors need it for tier 2 robes, vests and hoods. Built around a woodworker's loom frame.", "cost": {"loom_frame": 1, "string": 4, "cogwheel": 2}, "art": "res://art/loom.png", "tiles": [[23, 17]]},
+	{"id": "tannery", "name": "Tannery", "station": true, "description": "Leatherworkers need it for tier 2 armor and boots.", "cost": {"hardwood_plank": 4, "leather_strap": 3, "iron_ingot": 1}, "art": "res://art/tanning_rack.png", "tiles": [[25, 17]]},
+	{"id": "alchemy", "name": "Alchemy Table", "station": true, "description": "Apothecaries need it for strong potions and tonics.", "cost": {"glass_vial": 4, "hardwood_plank": 2, "copper_wire": 2}, "art": "res://art/brewing_stand.png", "tiles": [[27, 17]]},
+	{"id": "workshop", "name": "Engineer's Workshop", "station": true, "description": "Engineers need it for crossbows and blasting charges.", "cost": {"plank": 6, "iron_ingot": 4, "leather_strap": 2}, "art": "res://art/workbench.png", "tiles": [[29, 17]]}
 ]

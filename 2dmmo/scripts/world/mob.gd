@@ -105,6 +105,10 @@ func gather_duration() -> float:
 	return gather_seconds
 
 
+func gather_skill() -> String:
+	return "skinning"
+
+
 ## The player kneels to skin a body.
 func gather_anim() -> String:
 	return "kneel_work"
