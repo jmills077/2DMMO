@@ -5,13 +5,13 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bsing"]
 size = Vector2(10, 5)
 
-[node name="Mob" type="CharacterBody2D" unique_id=1825643228]
+[node name="Mob" type="CharacterBody2D" unique_id=61586397]
 collision_layer = 2
 motion_mode = 1
 script = ExtResource("1_4are2")
 
-[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=668438425]
+[node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1587954723]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1120892385]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=585264449]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_bsing")

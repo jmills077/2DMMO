@@ -232,6 +232,15 @@ func _build_main(tileset: TileSet) -> Node:
 	(table.get_node("Sprite2D") as Sprite2D).texture = load("res://art/round_table.png")
 	table.position = _tile_center(Vector2i(23, 12))
 	_add(entities, table, main)
+	# Market stall: sell to the town, the player market and the Town Cook.
+	var market: Node2D = town_scene.instantiate()
+	market.name = "MarketStall"
+	market.set("kind", "market")
+	market.set("display_name", "Market Stall")
+	market.set("texture", load("res://art/market_stall.png"))
+	(market.get_node("Sprite2D") as Sprite2D).texture = load("res://art/market_stall.png")
+	market.position = _tile_center(Vector2i(27, 13))
+	_add(entities, market, main)
 	var guild_ids := ["blacksmith", "woodworker", "tailor", "leatherworker", "apothecary", "engineer"]
 	for i in guild_ids.size():
 		var banner: Node2D = town_scene.instantiate()

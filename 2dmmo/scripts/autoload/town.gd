@@ -39,7 +39,8 @@ func _ready() -> void:
 
 
 func reset() -> void:
-	state = {"stockpile": {}, "players": {}, "assistants": {}, "built": [], "proposal": {}, "online": []}
+	state = {"stockpile": {}, "players": {}, "assistants": {}, "built": [], "proposal": {}, "online": [],
+			"market": [], "market_next": 1}
 
 
 # --- Reading the town (works in every window) ---
@@ -106,15 +107,15 @@ func seats() -> Array:
 
 ## The recipes this player can see in their crafting menu: their guild's
 ## recipes and the cooking recipes (anyone can cook). A recipe with
-## "starter": false in data/recipes.json must be learned first (from guild
-## trainers, coming next). Level and station needs are checked by
+## the ranks above Journeyman must be bought from a trainer first (see
+## autoload/economy.gd); "starter": true/false in data/recipes.json overrides. Level and station needs are checked by
 ## Progression.recipe_blocker, so higher recipes show as goals.
 func known_recipes(player_name: String) -> Array:
 	var guild := guild_of(player_name)
 	var learned: Array = state.players.get(player_name, {}).get("learned", [])
 	return GameData.recipes.filter(func(r: Dictionary) -> bool:
 		var mine: bool = (guild != "" and r.get("guild") == guild) or str(r.get("skill", "")) == "cooking"
-		return mine and (bool(r.get("starter", true)) or r.id in learned))
+		return mine and (Economy.is_starter(r) or r.id in learned))
 
 
 func knows_recipe(player_name: String, recipe_id: String) -> bool:
@@ -161,6 +162,10 @@ func vote_seconds_left() -> int:
 func player_joined(player_name: String) -> void:
 	if not player_name in state.online:
 		state.online.append(player_name)
+	# Saves from before coins existed: hand out the starting purse once.
+	var rec: Dictionary = state.players.get(player_name, {})
+	if not rec.is_empty() and not rec.has("coins"):
+		rec["coins"] = Economy.start_coins()
 	publish()
 
 
@@ -177,7 +182,7 @@ func to_save_data() -> Dictionary:
 
 func load_save_data(data: Dictionary) -> void:
 	reset()
-	for key: String in ["stockpile", "players", "assistants", "built", "proposal", "season"]:
+	for key: String in ["stockpile", "players", "assistants", "built", "proposal", "season", "market", "market_next"]:
 		if data.has(key):
 			state[key] = data[key]
 	publish()
@@ -200,7 +205,7 @@ func request_join_guild(guild_id: String, body := "male") -> void:
 	if player_name == "" or guild_of(player_name) != "" or GameData.get_guild(guild_id).is_empty():
 		return
 	state.players[player_name] = {"guild": guild_id, "contribution": 0,
-			"body": body if body in BODY_TYPES else "male"}
+			"body": body if body in BODY_TYPES else "male", "coins": Economy.start_coins()}
 	publish()
 	Server.toast(peer, "Welcome to the %s!" % GameData.get_guild(guild_id).name)
 

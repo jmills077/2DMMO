@@ -1,0 +1,32 @@
+{
+	"_help": "Coins, guild trainers, town buy orders and the player market. Change numbers here; no code needed.",
+	"start_coins": 20,
+
+	"town_buy_orders": {
+		"_help": "The town always buys anything at a floor price, so gathering always earns something. Raw materials use raw_value by tier (or an override). Crafted items are worth what their materials are worth, times craft_markup. The town pays sell_share of that value. Players sell to each other on the market for more.",
+		"raw_value_by_tier": { "1": 1, "2": 2, "3": 4, "4": 8 },
+		"raw_overrides": {
+			"silver_ore": 6, "bear_hide": 7, "snowcap": 5, "spider_silk": 5,
+			"moonpetal": 3, "quartz": 3, "eel": 3, "mountain_char": 3, "sapling": 0
+		},
+		"craft_markup": 1.25,
+		"sell_share": 1.0
+	},
+
+	"trainers": {
+		"_help": "Each guild hall has a trainer who sells recipes, one rank per tier. A rank opens at a guild level. The Journeyman rank is free (you know those recipes from the start). Price of a recipe = rank price + per_level * recipe level. Cooking uses the Town Cook at the market stall and your Cooking level.",
+		"ranks": [
+			{ "id": "journeyman", "name": "Journeyman", "tier": 1, "guild_level": 1, "price": 0, "per_level": 0 },
+			{ "id": "expert", "name": "Expert", "tier": 2, "guild_level": 2, "price": 8, "per_level": 2 },
+			{ "id": "master", "name": "Master", "tier": 3, "guild_level": 10, "price": 30, "per_level": 3 },
+			{ "id": "artisan", "name": "Artisan", "tier": 4, "guild_level": 20, "price": 80, "per_level": 5 }
+		]
+	},
+
+	"market": {
+		"_help": "Players list items at their own price at the market stall. Buyers pay the price; the seller gets it minus the town's fee, even while offline. Unsold items can be taken back.",
+		"fee": 0.05,
+		"max_listings_per_player": 8,
+		"max_price": 9999
+	}
+}

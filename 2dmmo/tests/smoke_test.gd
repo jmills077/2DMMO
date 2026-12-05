@@ -121,8 +121,10 @@ func _ready() -> void:
 		craft("smelt_iron")
 	check(Inventory.count_of("iron_ingot") >= 3, "blacksmith smelted iron ingots, away from any station")
 	var cooking_count := GameData.recipes.filter(func(r: Dictionary) -> bool: return str(r.get("skill", "")) == "cooking").size()
-	check(Town.known_recipes("Smoke").size() == GameData.recipes_for_guild("blacksmith").size() + cooking_count,
-			"a blacksmith sees the blacksmith and cooking recipes")
+	var starters := GameData.recipes.filter(func(r: Dictionary) -> bool:
+		return (r.get("guild") == "blacksmith" or str(r.get("skill", "")) == "cooking") and Economy.is_starter(r)).size()
+	check(cooking_count > 0 and Town.known_recipes("Smoke").size() == starters,
+			"a blacksmith starts knowing the Journeyman blacksmith and cooking recipes")
 	check(Progression.recipe_blocker("Smoke", Crafting.find_recipe("bronze_sword")) != "", "tier 2 gear is locked at guild level 1")
 	craft("saw_planks")
 	check(Inventory.count_of("plank") == 0, "a blacksmith can't use woodworker recipes")
@@ -522,6 +524,27 @@ func _ready() -> void:
 	check(Progression.recipe_blocker(me, Crafting.find_recipe("bronze_sword")).contains("Forge"), "tier 2 gear needs the town forge")
 	Town.state.built.append("forge")
 	check(Progression.recipe_blocker(me, Crafting.find_recipe("bronze_sword")) == "", "with the forge built, a level 6 blacksmith can make a bronze sword")
+
+	print("Coins and trainers")
+	var bronze := Crafting.find_recipe("bronze_sword")
+	rec.erase("coins")
+	Town.player_joined(me)
+	check(Economy.coins_of(me) == Economy.start_coins(), "a player with no purse gets %d starting coins" % Economy.start_coins())
+	check(not Town.knows_recipe(me, "bronze_sword"), "tier 2 recipes must be bought from a trainer")
+	check(Economy.value_of("bronze_sword") > Economy.value_of("bronze_ingot") and Economy.value_of("copper_ore") >= 1,
+			"crafted things are worth more than their materials")
+	var bs_hall: Node2D = main.get_node("Entities/Hall_blacksmith")
+	player.global_position = bs_hall.global_position + Vector2(0, 12)
+	var coins_before := Economy.coins_of(me)
+	Economy.request_learn_recipe(Server.path_of(main.get_node("Entities/Hall_tailor")), "silk_robe")
+	check(Economy.coins_of(me) == coins_before, "a trainer only teaches its own guild")
+	rec.level = 1
+	Economy.request_learn_recipe(Server.path_of(bs_hall), "bronze_sword")
+	check(not Town.knows_recipe(me, "bronze_sword"), "the Expert rank is closed below its guild level")
+	rec.level = 6
+	Economy.request_learn_recipe(Server.path_of(bs_hall), "bronze_sword")
+	check(Town.knows_recipe(me, "bronze_sword") and Economy.coins_of(me) == coins_before - Economy.recipe_price(bronze),
+			"buying the bronze sword recipe from the trainer (%d coins)" % Economy.recipe_price(bronze))
 	var sbag := Server.bag_of(1)
 	sbag.slots.clear()
 	sbag.add_item("bronze_ingot", 4)
@@ -555,6 +578,33 @@ func _ready() -> void:
 	sbag.add_item("bronze_pickaxe", 1)
 	check(float(Progression.gather_tools(sbag, "mining").extra_yield_chance) > 0.0, "a bronze pickaxe in the bag helps mining")
 	check(int(Server.counts.crafted.get("bronze_sword", 0)) == 1, "the playtest counter counts crafts")
+
+	print("Market")
+	var stall: Node2D = main.get_node("Entities/MarketStall")
+	var spath := Server.path_of(stall)
+	player.global_position = stall.global_position + Vector2(0, 12)
+	sbag.add_item("copper_ore", 5)
+	var c0 := Economy.coins_of(me)
+	Economy.request_sell_to_town(spath, "copper_ore", 5)
+	check(sbag.count_of("copper_ore") == 0 and Economy.coins_of(me) == c0 + 5 * Economy.sell_price("copper_ore"),
+			"selling ore to the town at its floor price")
+	var sword_quality := str(swords[0].data.get("quality", ""))
+	Economy.request_list_item(spath, "bronze_sword", 1, 30)
+	var listing: Dictionary = Economy.listings_of(me)[0] if Economy.listings_of(me).size() > 0 else {}
+	check(sbag.count_of("bronze_sword") == 0 and int(listing.get("price", 0)) == 30, "listing a sword on the market")
+	Economy.request_cancel_listing(spath, int(listing.get("id", 0)))
+	var back: Array = sbag.slots.filter(func(s: Dictionary) -> bool: return s.id == "bronze_sword")
+	check(back.size() == 1 and str(back[0].data.get("quality", "")) == sword_quality and Economy.listings().is_empty(),
+			"taking a listing back returns the sword with its quality")
+	Economy.request_list_item(spath, "bronze_sword", 1, 30)
+	Town.state.players["Seller"] = {"guild": "tailor", "contribution": 0, "coins": 0}
+	Economy.listings()[0].seller = "Seller"
+	rec.coins = 100
+	var c1 := Economy.coins_of(me)
+	Economy.request_buy_listing(spath, int(Economy.listings()[0].id), 1)
+	check(sbag.count_of("bronze_sword") == 1 and Economy.coins_of(me) == c1 - 30 and Economy.coins_of("Seller") == 28,
+			"buying from another player pays them, minus the town's 5%% fee (%d)" % Economy.coins_of("Seller"))
+	Town.state.players.erase("Seller")
 	Town.state.built.erase("forge")
 
 	print("Testing shortcut")

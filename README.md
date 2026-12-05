@@ -54,7 +54,7 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - **Town stockpile** (the chest in town): donate raw materials. Each item is 1 point of contribution. Gear can't be donated.
 - **Guild halls** (the six banners along the south of town): see a guild's members, contributions, leader and assistant. The top contributor leads the guild and can appoint one assistant there.
 - **Round table**: a guild leader proposes an upgrade the stockpile can pay for. Every leader and assistant has a vote; other members advise with their own vote. It passes when more than half of the seats say yes, or when the 5 minute vote ends with more yes than no. The cost comes out of the stockpile and the building appears in town.
-- **Personal crafting menu (C)**: craft anywhere, no stations needed. The menu lists only the recipes you know: your guild's starting recipes. Recipes marked `"starter": false` must be learned first (from guild trainers, later). Anyone can gather anything. Many recipes need another guild's materials, for example a woodworker's bow needs a tailor's string.
+- **Personal crafting menu (C)**: craft anywhere, no stations needed. The menu lists only the recipes you know: your guild's starting recipes. Higher-tier recipes are bought from your guild trainer. Anyone can gather anything. Many recipes need another guild's materials, for example a woodworker's bow needs a tailor's string.
 - **New materials**: shear sheep in the pasture north of town for wool, hunt deer in the meadow south of town for hide, and pick herbs at the forest edges.
 - Upgrades so far: Palisade, Watchtower and Supply Silo. They don't do anything yet; invasions in milestone 4 will use them.
 
@@ -110,17 +110,29 @@ To play with someone on your home network, start the game with `-- --host` on yo
 - **Talents (K)**: each guild level gives a talent point. Each guild has two paths (for example Weaponsmith and Armorsmith); each talent needs the one above it.
 - **Guild perks**: at guild level 5 every member gets a personal bonus (blacksmith +10 max health, tailor and apothecary stronger healing, woodworker and engineer keep arrows, leatherworker a wider gathering zone).
 - **Quality**: weapons, armor and tools start a short timing game (Heat, Hammer, Quench for a blacksmith). Tap E, Space or click in the green zone. More hits, talents, crafting tools and a focus tonic make better quality: Common, Fine, Superior or Masterwork, each with higher stats. Hover over an item to see its quality and **who made it**.
-- **Tier 2 recipes** for every guild, built from the Woods and Highlands materials and still using tier-1 ones (iron ingots, string, straps, cogwheels). They unlock by guild level for now (trainers come next).
+- **Tier 2 recipes** for every guild, built from the Woods and Highlands materials and still using tier-1 ones (iron ingots, string, straps, cogwheels). Buy them from your guild's trainer (see below).
 - **Town stations**: tier-2 gear needs a station in town, voted for at the round table like the palisade: Forge, Sawmill, Loom, Tannery, Alchemy Table, Engineer's Workshop. Their costs need parts from other guilds (the loom needs a woodworker's loom frame, the alchemy table glass vials and copper wire).
 - **Tools**: keep a tool in your bag to gather better: bronze pickaxe, bronze axe, skinning knife, fishing rod, tackle bag, gathering satchel (wider green zone and a chance of one extra). Bait, fertilizer and blasting charges are used up as you gather. Forge bellows and sandpaper cloth help blacksmiths and woodworkers craft better quality. A quiver can save arrows.
 - **Combat gear for every guild**: blacksmiths make heavy armor (bronze helm, chainmail) and swords, leatherworkers medium armor (studded leather, boots, bear coat), tailors light armor (linen hood, fleece vest, silk robe), woodworkers longbows, staves and shields, engineers crossbows, apothecaries potions. New Head and Feet gear slots.
 - **Cooking** (anyone): grilled fish, eel skewer, trout supper and highland char stew. Click a meal in your bag for a timed bonus (faster healing, more max health or more damage). Whetstones and focus tonics work the same way.
 - Data: `data/progression.json` (levels, XP, seasons, quality, timing game), `data/talents.json` (talents and perks), new items and recipes in `data/items.json` and `data/recipes.json`, stations in `data/upgrades.json`.
 
+## Economy update: coins, trainers, town buy orders and the market
+
+- **Coins**: every guild member starts with 20 coins. Your coins show under your health bar.
+- **Market stall** (town square, next to the round table). Press E for three tabs:
+  - **Sell to town**: the town always buys anything at a floor price. Raw materials are priced by tier (rare ones like silver ore and bear hide pay more); crafted things are worth their materials plus 25%.
+  - **Player market**: list items at your own price (up to 8 listings). Anyone can buy them, even while you're offline, and you get paid minus a 5% town fee. Gear keeps its quality and maker's mark. Take an unsold listing back any time.
+  - **Town Cook**: anyone can buy tier-2 cooking recipes here, unlocked by your Cooking level.
+- **Guild trainers** (your guild hall banner, Trainer tab): buy recipes with coins. Ranks: Journeyman (tier 1, known from the start), Expert (tier 2, guild level 2), Master (tier 3, level 10), Artisan (tier 4, level 20). Price = rank price + a bit per recipe level. Master and Artisan recipes come with later zones.
+- So every tool, part and material can be crafted yourself or bought from another player.
+- Data: `data/economy.json` (starting coins, town prices, trainer ranks and prices, market fee and listing limit).
+
 ## Changing the game without code
 
 - **Items:** `2dmmo/data/items.json` (name, icon, stack size, stats)
-- **Recipes:** `2dmmo/data/recipes.json` (guild, inputs, output, high quality chance, starter)
+- **Recipes:** `2dmmo/data/recipes.json` (guild, inputs, output, tier, level, station; tier 2+ is bought from trainers unless `"starter": true`)
+- **Coins, prices and trainers:** `2dmmo/data/economy.json`
 - **Guilds:** `2dmmo/data/guilds.json` (name, color, description)
 - **Town upgrades:** `2dmmo/data/upgrades.json` (cost, art, where it is drawn on the map)
 - **Zones:** `2dmmo/data/zones.json` (where each zone is, its ground, and every resource node and creature: counts, respawn times, yields). Restart the game to see changes. The file starts with a short guide.
