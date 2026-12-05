@@ -1,0 +1,46 @@
+{
+	"_help": [
+		"The island. world_terrain.png has one pixel per ground tile; world_zones.png says which zone each tile is in.",
+		"origin: the world tile of the pictures' top-left pixel. Clear pixels in world_terrain.png keep the tiles of scenes/main.tscn (Home Vale's hand-made map).",
+		"Paint the pictures with the colors below only. Made by tools/world_map/make_world_map.py (running it again overwrites hand edits)."
+	],
+	"origin": [
+		-120,
+		-109
+	],
+	"size": [
+		384,
+		256
+	],
+	"tiles": {
+		"#5a9e4b": "grass",
+		"#6fb35a": "flowers",
+		"#b08a5a": "path",
+		"#3b7bc4": "water",
+		"#8a7a68": "floor",
+		"#2f6b3a": "forest",
+		"#3f7f48": "forest_moss",
+		"#8d8d86": "stone",
+		"#e8eef4": "snow",
+		"#4a4a52": "cliff",
+		"#e6d39a": "sand",
+		"#c9b458": "dry_grass",
+		"#5b5a3a": "mud",
+		"#5a4a46": "ash",
+		"#6e5a66": "blight",
+		"#e8601c": "lava",
+		"#1f4f86": "sea"
+	},
+	"zones": {
+		"#9fd88a": "home_vale",
+		"#b8a48c": "stonecrag_highlands",
+		"#4f9a5a": "whispering_woods",
+		"#f3e3b5": "saltwind_coast",
+		"#e9c46a": "sunscorch_scrub",
+		"#dbe9f4": "frostpine_tundra",
+		"#6f8a5c": "mirefen_swamp",
+		"#c8553d": "emberpeak",
+		"#8c6f7d": "blighted_wastes",
+		"#f0dca0": "gull_isle"
+	}
+}

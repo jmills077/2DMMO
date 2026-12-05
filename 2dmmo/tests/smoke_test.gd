@@ -464,12 +464,22 @@ func _ready() -> void:
 	Invasion.reset()
 
 	print("Zones")
-	check(Zones.zones.size() >= 3, "data/zones.json loads (%d zones)" % Zones.zones.size())
-	check(Zones.zone_at(Vector2(-30 * 16, 15 * 16)).get("id", "") == "whispering_woods", "the Woods are west of the Vale")
-	check(Zones.zone_at(Vector2(24 * 16, -10 * 16)).get("id", "") == "stonecrag_highlands", "the Highlands are north of the Vale")
+	check(Zones.zones.size() >= 10, "data/zones.json loads (%d zones)" % Zones.zones.size())
+	check(Zones.world_rect.size.x >= 380 and Zones.world_rect.size.y >= 250, "the island map loads (%s tiles)" % Zones.world_rect.size)
+	check(Zones.zone_at(Vector2(24 * 16, 15 * 16)).get("id", "") == "home_vale", "the town is in Home Vale")
+	check(Zones.zone_at(Vector2(-30 * 16, 60 * 16)).get("id", "") == "whispering_woods", "the Woods are south-west of town")
+	check(Zones.zone_at(Vector2(-20 * 16, -40 * 16)).get("id", "") == "stonecrag_highlands", "the Highlands are north-west of town")
+	check(Zones.zone_at(Vector2(80 * 16, 10 * 16)).get("id", "") == "sunscorch_scrub", "the Scrub plains are east of town")
+	check(Zones.zone_at(Vector2(150 * 16, -20 * 16)).get("id", "") == "blighted_wastes", "the Blighted Wastes are in the east")
+	check(Zones.zone_at(Vector2(0, -100 * 16)).get("id", "") == "frostpine_tundra", "the Tundra is in the far north")
+	check(Zones.zone_at(Vector2(-115 * 16, 140 * 16)).is_empty(), "the corner of the map is open sea")
 	var ground: TileMapLayer = main.get_node("Ground")
-	check(ground.get_cell_atlas_coords(Vector2i(0, 15)) == Zones.TILES.path, "the road runs west into the Woods")
-	check(ground.get_cell_atlas_coords(Vector2i(23, 0)) == Zones.TILES.path, "a path runs north into the Highlands")
+	check(ground.get_cell_atlas_coords(Vector2i(-118, 140)) == Zones.TILES.sea, "the sea is painted around the island")
+	check(not Zones.is_open_ground(Vector2(-115 * 16, 140 * 16)) and Zones.is_open_ground(Vector2(24 * 16, 17 * 16)), "nobody can stand in the sea; the town square is open")
+	check(ground.get_cell_atlas_coords(Vector2i(0, 15)) == Zones.TILES.path and ground.get_cell_atlas_coords(Vector2i(-1, 15)) == Zones.TILES.path, "the road runs west out of the Vale")
+	check(ground.get_cell_atlas_coords(Vector2i(23, 0)) == Zones.TILES.path and ground.get_cell_atlas_coords(Vector2i(23, -1)) == Zones.TILES.path, "a road runs north out of the Vale")
+	check(ground.get_cell_atlas_coords(Vector2i(47, 15)) == Zones.TILES.path and ground.get_cell_atlas_coords(Vector2i(23, 29)) == Zones.TILES.path, "roads leave the Vale east and south too")
+	check(ground.get_cell_atlas_coords(Vector2i(33, -1)) == Zones.TILES.water and ground.get_cell_atlas_coords(Vector2i(34, 30)) == Zones.TILES.water, "the Vale's river runs on north and south")
 	var zone_nodes := {}
 	for node: Node in main.get_node("Entities").get_children():
 		if node.name.begins_with("Z_"):
@@ -493,7 +503,7 @@ func _ready() -> void:
 	check(Inventory.count_of("hardwood_log") > had, "felling an ash tree gives hardwood logs")
 	var fishing: Array = main.get_node("Entities").get_children().filter(
 			func(n: Node) -> bool: return str(n.get("display_name")) == "Lake Fishing Spot")
-	check(fishing.size() == 4, "the forest lake has 4 fishing spots")
+	check(fishing.size() == 5, "the forest lake has 5 fishing spots")
 	var fish_before := Inventory.count_of("trout") + Inventory.count_of("eel") + Inventory.count_of("small_fish")
 	gather(fishing[0])
 	await get_tree().process_frame

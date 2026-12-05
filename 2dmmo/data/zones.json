@@ -1,78 +1,110 @@
 {
 	"_help": [
-		"The world map's zones. Each zone is a rectangle of tiles [x, y, width, height]. Home Vale is the original map (0,0 to 48,30); the Woods lie to its west (negative x) and the Highlands to its north (negative y).",
-		"ground: painted in order. fill = the zone's base tile; accent = a second tile sprinkled in at accent_chance. border = the tile around the zone's edge. shapes: rect [x,y,w,h], ellipse [cx,cy,rx,ry]; chance = paint only some of the cells.",
-		"Tiles: grass, flowers, path, water, floor, forest, forest_moss, stone, snow, cliff. Water and cliff are solid.",
-		"spawns: placed at random (the same places every time, from the zone's seed) on open ground inside area [x,y,w,h], at least 2 tiles apart.",
+		"The world's zones. The island's shape, ground and zone borders come from world_terrain.png and world_zones.png (see world_map.json and tools/world_map/). Here each zone gets its name, tier, small ground details and what spawns in it. Home Vale's own map is tiles 0,0 to 48,30; the Highlands lie to its north-west, the Woods to its south-west.",
+		"ground: painted on top of the island, in order. shapes: rect [x,y,w,h], ellipse [cx,cy,rx,ry]; chance = paint only some of the cells. (fill/border ops still work and cover the zone's whole box.)",
+		"Tiles: grass, flowers, path, water, floor, forest, forest_moss, stone, snow, cliff, sand, dry_grass, mud, ash, blight, lava, sea. Water, cliff, lava and sea are solid.",
+		"spawns: placed at random (the same places every time, from the zone's seed) on open ground inside area [x,y,w,h] (default: the whole zone), only on tiles that belong to the zone, at least 2 tiles apart.",
 		"type tree: variant art (tree_ash...), item, logs [min,max], grow_seconds. type node: item, verb, art, depleted_art, respawn, gather_seconds, yield [min,max]; sprite_set for animals (goats); drops {item: weight} picks one item. type fishing: placed on water next to land; drops {item: weight}. type creature: sprite_set, health, speed, damage, hostile, carcass, respawn.",
-		"type decor: scenery only (art: a list of pictures in art/), solid at its base. It makes the Woods feel like a forest without adding resources.",
+		"type decor: scenery only (art: a list of pictures in art/), solid at its base. It makes the Woods feel like a forest without adding resources. Spawns with no area stay out of Home Vale's hand-made map.",
 		"Changing numbers here needs no code: restart the game. Saved worlds keep nodes by name, so changing a count adds or forgets the last ones."
 	],
 	"zones": [
 		{
-			"id": "home_vale", "name": "Home Vale", "tier": 1, "rect": [0, 0, 48, 30], "seed": 1,
+			"id": "home_vale", "name": "Home Vale", "tier": 1, "seed": 1,
 			"ground": [
-				{"tile": "path", "rect": [0, 14, 1, 3]},
-				{"tile": "path", "rect": [22, 0, 4, 1]},
 				{"tile": "path", "rect": [23, 1, 2, 2]},
+				{"tile": "path", "rect": [23, 20, 2, 9]},
 				{"tile": "water", "ellipse": [44.5, 27, 2.6, 1.6]}
 			],
 			"spawns": [
-				{"type": "fishing", "name": "Pond Fishing Spot", "count": 2, "area": [41, 25, 7, 4], "drops": {"small_fish": 1}, "respawn": 60, "gather_seconds": 2.0}
+				{"type": "fishing", "name": "Pond Fishing Spot", "count": 2, "area": [41, 25, 7, 4], "drops": {"small_fish": 1}, "respawn": 60, "gather_seconds": 2.0},
+				{"type": "decor", "name": "Meadow trees", "art": ["tree", "tree", "rock_depleted"], "count": 70}
 			]
 		},
 		{
-			"id": "whispering_woods", "name": "Whispering Woods", "tier": 2, "rect": [-64, -5, 64, 40], "seed": 202,
+			"id": "whispering_woods", "name": "Whispering Woods", "tier": 2, "seed": 202,
 			"ground": [
-				{"fill": "forest", "accent": "forest_moss", "accent_chance": 0.08},
-				{"border": "cliff"},
-				{"tile": "path", "rect": [-1, 14, 1, 3]},
-				{"tile": "path", "rect": [-40, 15, 40, 1]},
-				{"tile": "stone", "rect": [-16, -4, 12, 8]},
-				{"tile": "stone", "rect": [-12, 4, 6, 3], "chance": 0.6},
-				{"tile": "water", "ellipse": [-44, 25, 7.5, 5]}
+				{"tile": "stone", "rect": [-20, 46, 12, 8]},
+				{"tile": "stone", "rect": [-17, 54, 6, 3], "chance": 0.6}
 			],
 			"spawns": [
-				{"type": "tree", "variant": "tree_ash", "name": "Ash Tree", "item": "hardwood_log", "logs": [2, 3], "grow_seconds": 110, "count": 8, "area": [-62, -3, 44, 16]},
-				{"type": "tree", "variant": "tree_old_oak", "name": "Old Oak", "item": "hardwood_log", "logs": [3, 4], "grow_seconds": 140, "count": 8, "area": [-62, 17, 60, 16]},
-				{"type": "tree", "variant": "tree_resin", "name": "Resin Tree", "item": "resin", "logs": [1, 2], "grow_seconds": 90, "count": 4, "area": [-34, 2, 16, 12]},
-				{"type": "node", "name": "Mushrooms", "item": "mushroom", "verb": "pick", "art": "mushroom", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.0, "yield": [1, 3], "count": 4, "area": [-62, -3, 58, 36]},
-				{"type": "node", "name": "Moonpetal", "item": "moonpetal", "verb": "pick", "art": "moonpetal", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.2, "yield": [1, 2], "count": 4, "area": [-62, 17, 40, 16]},
-				{"type": "node", "name": "Wild Flax", "item": "flax", "verb": "pick", "art": "flax", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.2, "yield": [2, 3], "count": 6, "area": [-50, 5, 40, 20]},
-				{"type": "node", "name": "Spider Web", "item": "spider_silk", "verb": "collect", "art": "spider_web", "hide_when_depleted": true, "respawn": 120, "gather_seconds": 2.0, "yield": [1, 1], "count": 4, "area": [-62, -3, 20, 14]},
-				{"type": "node", "name": "Copper Outcrop", "item": "copper_ore", "verb": "mine", "art": "copper_rock", "depleted_art": "rock_depleted", "respawn": 120, "gather_seconds": 1.8, "yield": [1, 2], "count": 3, "area": [-16, -4, 12, 10]},
-				{"type": "fishing", "name": "Lake Fishing Spot", "count": 4, "area": [-53, 18, 18, 14], "drops": {"trout": 3, "eel": 1, "small_fish": 2}, "respawn": 60, "gather_seconds": 2.2},
-				{"type": "creature", "name": "Boar", "sprite_set": "boar", "count": 5, "health": 25, "speed": 30, "carcass": "boar_hide", "respawn": 90, "area": [-56, -2, 40, 30]},
-				{"type": "creature", "name": "Bear", "sprite_set": "bear", "count": 2, "health": 60, "speed": 30, "hostile": true, "damage": 10, "carcass": "bear_hide", "respawn": 240, "area": [-62, -3, 14, 14]},
-				{"type": "decor", "name": "Forest", "art": ["tree_pine", "tree", "tree_pine"], "count": 70, "area": [-63, -4, 62, 38]}
+				{"type": "tree", "variant": "tree_ash", "name": "Ash Tree", "item": "hardwood_log", "logs": [2, 3], "grow_seconds": 110, "count": 14, "area": [-60, 30, 60, 22]},
+				{"type": "tree", "variant": "tree_old_oak", "name": "Old Oak", "item": "hardwood_log", "logs": [3, 4], "grow_seconds": 140, "count": 14, "area": [-60, 72, 100, 26]},
+				{"type": "tree", "variant": "tree_resin", "name": "Resin Tree", "item": "resin", "logs": [1, 2], "grow_seconds": 90, "count": 7, "area": [-20, 50, 40, 22]},
+				{"type": "node", "name": "Mushrooms", "item": "mushroom", "verb": "pick", "art": "mushroom", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.0, "yield": [1, 3], "count": 8},
+				{"type": "node", "name": "Moonpetal", "item": "moonpetal", "verb": "pick", "art": "moonpetal", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.2, "yield": [1, 2], "count": 7, "area": [-60, 72, 100, 26]},
+				{"type": "node", "name": "Wild Flax", "item": "flax", "verb": "pick", "art": "flax", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.2, "yield": [2, 3], "count": 10, "area": [-50, 40, 80, 40]},
+				{"type": "node", "name": "Spider Web", "item": "spider_silk", "verb": "collect", "art": "spider_web", "hide_when_depleted": true, "respawn": 120, "gather_seconds": 2.0, "yield": [1, 1], "count": 6, "area": [-60, 30, 30, 30]},
+				{"type": "node", "name": "Copper Outcrop", "item": "copper_ore", "verb": "mine", "art": "copper_rock", "depleted_art": "rock_depleted", "respawn": 120, "gather_seconds": 1.8, "yield": [1, 2], "count": 3, "area": [-20, 46, 12, 10]},
+				{"type": "fishing", "name": "Lake Fishing Spot", "count": 5, "area": [-42, 58, 28, 18], "drops": {"trout": 3, "eel": 1, "small_fish": 2}, "respawn": 60, "gather_seconds": 2.2},
+				{"type": "creature", "name": "Boar", "sprite_set": "boar", "count": 8, "health": 25, "speed": 30, "carcass": "boar_hide", "respawn": 90},
+				{"type": "creature", "name": "Bear", "sprite_set": "bear", "count": 3, "health": 60, "speed": 30, "hostile": true, "damage": 10, "carcass": "bear_hide", "respawn": 240, "area": [-60, 30, 30, 40]},
+				{"type": "decor", "name": "Forest", "art": ["tree_pine", "tree", "tree_pine"], "count": 220}
 			]
 		},
 		{
-			"id": "stonecrag_highlands", "name": "Stonecrag Highlands", "tier": 2, "rect": [0, -40, 64, 40], "seed": 303,
-			"ground": [
-				{"fill": "stone"},
-				{"tile": "snow", "rect": [0, -40, 64, 12]},
-				{"tile": "snow", "rect": [0, -28, 64, 2], "chance": 0.35},
-				{"border": "cliff"},
-				{"tile": "path", "rect": [22, -1, 4, 1]},
-				{"tile": "path", "rect": [23, -22, 2, 21]},
-				{"tile": "water", "rect": [33, -38, 2, 38]},
-				{"tile": "path", "rect": [33, -16, 2, 2]}
-			],
+			"id": "stonecrag_highlands", "name": "Stonecrag Highlands", "tier": 2, "seed": 303,
+			"ground": [],
 			"spawns": [
-				{"type": "node", "name": "Copper Rock", "item": "copper_ore", "verb": "mine", "art": "copper_rock", "depleted_art": "rock_depleted", "respawn": 90, "gather_seconds": 1.6, "yield": [1, 2], "count": 8, "area": [36, -26, 26, 24]},
-				{"type": "node", "name": "Tin Rock", "item": "tin_ore", "verb": "mine", "art": "tin_rock", "depleted_art": "rock_depleted", "respawn": 90, "gather_seconds": 1.6, "yield": [1, 2], "count": 6, "area": [36, -26, 26, 24]},
-				{"type": "node", "name": "Coal Seam", "item": "coal", "verb": "mine", "art": "coal_rock", "depleted_art": "rock_depleted", "respawn": 90, "gather_seconds": 1.5, "yield": [1, 3], "count": 4, "area": [2, -26, 30, 24]},
-				{"type": "node", "name": "Silver Vein", "item": "silver_ore", "verb": "mine", "art": "silver_rock", "depleted_art": "rock_depleted", "respawn": 240, "gather_seconds": 2.2, "yield": [1, 1], "count": 3, "area": [36, -38, 26, 10]},
-				{"type": "node", "name": "Quartz", "item": "quartz", "verb": "mine", "art": "quartz_rock", "depleted_art": "rock_depleted", "respawn": 120, "gather_seconds": 1.8, "yield": [1, 2], "count": 5, "area": [2, -38, 30, 12]},
-				{"type": "tree", "variant": "tree_pine", "name": "Pine", "item": "pine_log", "logs": [2, 3], "grow_seconds": 100, "count": 6, "area": [2, -26, 18, 22]},
-				{"type": "node", "name": "Mountain Sage", "item": "mountain_sage", "verb": "pick", "art": "mountain_sage", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.0, "yield": [1, 3], "count": 6, "area": [2, -26, 30, 24]},
-				{"type": "node", "name": "Snowcap", "item": "snowcap", "verb": "pick", "art": "snowcap", "depleted_art": "herb_picked", "respawn": 180, "gather_seconds": 1.4, "yield": [1, 1], "count": 3, "area": [2, -38, 60, 10]},
-				{"type": "node", "name": "Mountain Goat", "item": "goat_fleece", "verb": "shear", "sprite_set": "goat", "depleted_sprite_set": "goat_sheared", "art": "sheep", "depleted_art": "sheep_sheared", "respawn": 60, "gather_seconds": 2.0, "yield": [2, 3], "count": 6, "area": [4, -26, 28, 20]},
-				{"type": "creature", "name": "Angry Ram", "sprite_set": "ram", "count": 4, "health": 30, "speed": 32, "hostile": true, "damage": 5, "carcass": "goat_hide", "respawn": 90, "area": [36, -38, 26, 34]},
-				{"type": "fishing", "name": "Stream Fishing Spot", "count": 3, "area": [30, -38, 8, 36], "drops": {"mountain_char": 3, "small_fish": 1}, "respawn": 60, "gather_seconds": 2.2},
-				{"type": "decor", "name": "Boulders and pines", "art": ["rock_depleted", "tree_pine", "rock_depleted"], "count": 24, "area": [1, -39, 62, 38]}
+				{"type": "node", "name": "Copper Rock", "item": "copper_ore", "verb": "mine", "art": "copper_rock", "depleted_art": "rock_depleted", "respawn": 90, "gather_seconds": 1.6, "yield": [1, 2], "count": 12, "area": [-10, -44, 44, 40]},
+				{"type": "node", "name": "Tin Rock", "item": "tin_ore", "verb": "mine", "art": "tin_rock", "depleted_art": "rock_depleted", "respawn": 90, "gather_seconds": 1.6, "yield": [1, 2], "count": 9, "area": [-10, -44, 44, 40]},
+				{"type": "node", "name": "Coal Seam", "item": "coal", "verb": "mine", "art": "coal_rock", "depleted_art": "rock_depleted", "respawn": 90, "gather_seconds": 1.5, "yield": [1, 3], "count": 6, "area": [-64, -44, 50, 40]},
+				{"type": "node", "name": "Silver Vein", "item": "silver_ore", "verb": "mine", "art": "silver_rock", "depleted_art": "rock_depleted", "respawn": 240, "gather_seconds": 2.2, "yield": [1, 1], "count": 4, "area": [-10, -64, 44, 18]},
+				{"type": "node", "name": "Quartz", "item": "quartz", "verb": "mine", "art": "quartz_rock", "depleted_art": "rock_depleted", "respawn": 120, "gather_seconds": 1.8, "yield": [1, 2], "count": 7, "area": [-64, -64, 50, 18]},
+				{"type": "tree", "variant": "tree_pine", "name": "Pine", "item": "pine_log", "logs": [2, 3], "grow_seconds": 100, "count": 9, "area": [-64, -44, 50, 40]},
+				{"type": "node", "name": "Mountain Sage", "item": "mountain_sage", "verb": "pick", "art": "mountain_sage", "depleted_art": "herb_picked", "respawn": 60, "gather_seconds": 1.0, "yield": [1, 3], "count": 9, "area": [-64, -44, 100, 48]},
+				{"type": "node", "name": "Snowcap", "item": "snowcap", "verb": "pick", "art": "snowcap", "depleted_art": "herb_picked", "respawn": 180, "gather_seconds": 1.4, "yield": [1, 1], "count": 4, "area": [-64, -64, 100, 18]},
+				{"type": "node", "name": "Mountain Goat", "item": "goat_fleece", "verb": "shear", "sprite_set": "goat", "depleted_sprite_set": "goat_sheared", "art": "sheep", "depleted_art": "sheep_sheared", "respawn": 60, "gather_seconds": 2.0, "yield": [2, 3], "count": 8, "area": [-60, -44, 60, 36]},
+				{"type": "creature", "name": "Angry Ram", "sprite_set": "ram", "count": 6, "health": 30, "speed": 32, "hostile": true, "damage": 5, "carcass": "goat_hide", "respawn": 90, "area": [-10, -64, 44, 60]},
+				{"type": "fishing", "name": "Stream Fishing Spot", "count": 4, "area": [-24, -44, 40, 34], "drops": {"mountain_char": 3, "small_fish": 1}, "respawn": 60, "gather_seconds": 2.2},
+				{"type": "fishing", "name": "Mistfall Lake Fishing Spot", "count": 3, "area": [-44, -46, 24, 18], "drops": {"mountain_char": 3, "small_fish": 1}, "respawn": 60, "gather_seconds": 2.2},
+				{"type": "decor", "name": "Boulders and pines", "art": ["rock_depleted", "tree_pine", "rock_depleted"], "count": 70}
 			]
+		},
+		{
+			"id": "saltwind_coast", "name": "Saltwind Coast", "tier": 2, "seed": 303, "_note": "Phase 1b: fishing. No resources yet.",
+			"ground": [],
+			"spawns": []
+		},
+		{
+			"id": "sunscorch_scrub", "name": "Sunscorch Scrub", "tier": 2, "seed": 404, "_note": "Phase 1b: herbalism. No resources yet.",
+			"ground": [],
+			"spawns": [
+				{"type": "decor", "name": "Dry scrub", "art": ["rock_depleted", "tree", "rock_depleted"], "count": 60}
+			]
+		},
+		{
+			"id": "frostpine_tundra", "name": "Frostpine Tundra", "tier": 3, "seed": 505, "_note": "Phase 2: skinning. No resources yet.",
+			"ground": [],
+			"spawns": [
+				{"type": "decor", "name": "Frozen pines", "art": ["tree_pine", "tree_pine", "rock_depleted"], "count": 160}
+			]
+		},
+		{
+			"id": "mirefen_swamp", "name": "Mirefen Swamp", "tier": 3, "seed": 606, "_note": "Phase 2: rare herbs. No resources yet.",
+			"ground": [],
+			"spawns": [
+				{"type": "decor", "name": "Bog trees", "art": ["tree_old_oak", "tree", "tree_ash"], "count": 90}
+			]
+		},
+		{
+			"id": "emberpeak", "name": "Emberpeak", "tier": 4, "seed": 707, "_note": "Phase 2: rare ores. No resources yet.",
+			"ground": [],
+			"spawns": [
+				{"type": "decor", "name": "Scorched rocks", "art": ["rock_depleted"], "count": 50}
+			]
+		},
+		{
+			"id": "blighted_wastes", "name": "Blighted Wastes", "tier": 4, "seed": 808, "_note": "Phase 3: the invaders' land (Hollowcrown Keep at the end of Shatterscar Canyon) and dungeons. Nothing here yet.",
+			"ground": [],
+			"spawns": [
+				{"type": "decor", "name": "Dead rocks", "art": ["rock_depleted", "rock_depleted", "tree"], "count": 90}
+			]
+		},
+		{
+			"id": "gull_isle", "name": "Gull Isle", "tier": 2, "seed": 909, "_note": "Later: a secret fishing spot (needs boats).",
+			"ground": [],
+			"spawns": []
 		}
 	]
 }
